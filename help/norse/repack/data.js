@@ -69,13 +69,13 @@ window.REPACK = [
    {
     "kind": "map",
     "img": "media/env04_2_stamp_purple.webp",
-    "caption": "Aud's map (stamp, purple border)",
+    "caption": "Aud's map",
     "frame": "#6b4c8a"
    },
    {
-    "kind": "prop",
-    "img": "media/env04_3.webp",
-    "caption": "Aud's museum ticket"
+    "kind": "ticket",
+    "name": "AUÐAR SAFN",
+    "caption": "Museum ticket"
    }
   ]
  },
@@ -112,12 +112,12 @@ window.REPACK = [
    {
     "kind": "map",
     "img": "media/env06_2_stamp_blue.webp",
-    "caption": "Leif's map (stamp, blue border)",
+    "caption": "Leif's map",
     "frame": "#1f6a87"
    },
    {
-    "kind": "prop",
-    "img": "media/env06_3.webp",
+    "kind": "ticket",
+    "name": "VIKING MUSEUM OF BRATTAHLÍÐ",
     "caption": "Museum ticket"
    }
   ]
@@ -160,12 +160,12 @@ window.REPACK = [
    {
     "kind": "map",
     "img": "media/env08_2_stamp_orange.webp",
-    "caption": "Rollo's map (stamp, orange border)",
+    "caption": "Rollo's map",
     "frame": "#a4522a"
    },
    {
-    "kind": "prop",
-    "img": "media/env08_3.webp",
+    "kind": "ticket",
+    "name": "MUSÉE DUCAL DE ROUEN",
     "caption": "Museum ticket"
    }
   ]
@@ -208,7 +208,7 @@ window.REPACK = [
    {
     "kind": "map",
     "img": "media/env10_2_stamp_green.webp",
-    "caption": "Harald's map (stamp, green border)",
+    "caption": "Harald's map",
     "frame": "#46723f"
    },
    {
@@ -217,8 +217,8 @@ window.REPACK = [
     "caption": "Hnefatafl board and all pieces"
    },
    {
-    "kind": "prop",
-    "img": "media/env10_4.webp",
+    "kind": "ticket",
+    "name": "HNEFATAFL MUSEUM",
     "caption": "Museum ticket"
    }
   ]
