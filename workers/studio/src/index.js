@@ -11,6 +11,7 @@
 //   GET  /adventures, POST /adventures   list / import one from GitHub {bp, repo}
 //   GET  /bureau                         the series roadmap and bible, read from BUREAU_REPO
 //   GET  /feedback?status=&form=         form submissions (stats database), counts + newest 200
+//   GET  /progress?backpack=&tests=1     hint-page runs (stats database), newest 300; tests=1 also lists is_test runs
 //   PATCH /feedback/:id {status}         new | read | replied | archived;  DELETE /feedback/:id
 //   GET  /signups, /signups.csv          launch-list emails (stats database); DELETE /signups/:id
 //   GET  /a/:bp/state                    everything the page needs
@@ -131,6 +132,26 @@ async function feedbackRoute(env, url, method, id, request) {
   fail(405, "method not allowed");
 }
 
+// Progress: the hint pages' runs (table `runs` in the stats database), read only. Signed-in people only (Access).
+async function progressRoute(env, url, method) {
+  if (!env.STATS_DB) fail(500, "the stats database is not connected");
+  if (method !== "GET") fail(405, "method not allowed");
+  const p = url.searchParams, where = [], args = [];
+  const bp = p.get("backpack");
+  if (bp) { if (!/^[a-z0-9-]{1,40}$/.test(bp)) fail(400, "bad backpack"); where.push("backpack = ?"); args.push(bp); }
+  if (p.get("tests") !== "1") where.push("is_test = 0");
+  const rows = await env.STATS_DB.prepare(
+    `SELECT session_id, backpack, version, team, team_size, started_at, updated_at, finished_at, elapsed_s, locks_total, lock_times, hints, device, browser, is_test, source
+     FROM runs ${where.length ? "WHERE " + where.join(" AND ") : ""} ORDER BY COALESCE(started_at, updated_at) DESC LIMIT 300`
+  ).bind(...args).all();
+  const bps = await env.STATS_DB.prepare("SELECT backpack, COUNT(*) AS n FROM runs GROUP BY backpack ORDER BY backpack").all();
+  const arr = t => { try { const a = JSON.parse(t || "[]"); return Array.isArray(a) ? a : []; } catch { return []; } };
+  return json({
+    rows: rows.results.map(r => ({ ...r, session_id: String(r.session_id).slice(-8), lock_times: arr(r.lock_times), hints: arr(r.hints) })),
+    backpacks: bps.results,
+  });
+}
+
 async function route(request, env, url, who) {
   const path = url.pathname.slice("/studio/api".length);
   const method = request.method;
@@ -172,6 +193,7 @@ async function route(request, env, url, who) {
   // no Studio display name needed.
   const su = path.match(/^\/signups(\.csv|\/\d+)?$/);
   if (su) return signupsRoute(env, method, su[1] || "");
+  if (path === "/progress") return progressRoute(env, url, method);
   const fb = path.match(/^\/feedback(?:\/(\d+))?$/);
   if (fb) return feedbackRoute(env, url, method, fb[1] ? Number(fb[1]) : null, request);
 
