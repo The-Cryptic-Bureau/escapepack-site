@@ -16,7 +16,7 @@
   const fixed = {
     board: { w: 5, h: 6.3, est: true },
     tally: { w: 2.46, h: 1.38 },
-    comb: { w: 3.993, h: 2.986 },
+    comb: { w: 3.993, h: 3.486 }, // 287.5 x 251 pt, from assets/comb.json (was 2.986: the art was squeezed 14% smaller)
     medallion: { w: 1.97, h: 1.97 },
     ravenFlights: { w: 4, h: 3 }
   };

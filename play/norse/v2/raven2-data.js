@@ -102,11 +102,11 @@
       'Start at the northernmost chapel on the map and follow the ticket’s six steps along the roads.',
       'Keep three separate tallies as you go: bridges, fords and gates. On the fifth step, the postcard tells you which road to follow.'
     ], solution: 'Six legs: chapel → chapel (1 bridge), → well (2 fords, 1 bridge), → landing (1 ford, 1 bridge), → standing stone (1 bridge), → village at the crossing, along the forest road (2 gates, 1 bridge), → the wood beyond the ruin (nothing). Totals: 5 bridges, 3 fords, 2 gates: 532.' },
-    { nudge: 'Three postcards: Châlus, Roumare Forest and Walcheren.', name: 'Envelope 6', answer: '562', releases: ['LD', 'ticket', 'map'], message: 'A postcard from Brattahlíð, a map of the Western Lands and a museum ticket.', hints: [
+    { nudge: 'Three postcards: Châlus, Roumare Forest and Walcheren.', name: 'Envelope 6', answer: '762', releases: ['LD', 'ticket', 'map'], message: 'A postcard from Brattahlíð, a map of the Western Lands and a museum ticket.', hints: [
       'Look closely at the pictures on three of the postcards. Each message mentions something small in passing.',
       'Count the Viking boats at Walcheren, the wild boars in Roumare Forest and the crossbow bolts at Châlus. Use the magnifier: some hide well. Read Roumare’s message again before you settle on its number.',
       'The Fun Facts on the backs date each place. Put the counts in date order. Liv thinks there were twice as many boars as she saw.'
-    ], solution: 'Walcheren 5 boats (before 911), then Roumare 3 boars doubled to 6 (911), then Châlus 2 crossbow bolts (1199): 562.' },
+    ], solution: 'Walcheren 7 boats (before 911), then Roumare 3 boars doubled to 6 (911), then Châlus 2 crossbow bolts (1199): 762.' },
     { nudge: 'A postcard from Brattahlíð, a map of the Western Lands and a museum ticket.', name: 'Envelope 7', answer: '4865', releases: ['A1', 'A3', ...coinIds, 'tally'], message: 'Two postcards, a pouch of coins and a four-wheel tally.', hints: [
       'The chart is not empty. Something is drawn where the card is pointing.',
       'Are you certain which animal that is? Look at its pose and silhouette, not only its location.',
@@ -183,7 +183,7 @@
     for (const [id, text] of Object.entries(raw.itemNotes && typeof raw.itemNotes === 'object' ? raw.itemNotes : {}))
       if (items[id] && typeof text === 'string' && text.trim()) state.itemNotes[id] = text.slice(0, 1000);
     state.team = typeof raw.team === 'string' ? raw.team.replace(/\s+/g, ' ').trim().slice(0, 40) : '';
-    state.hints = state.hints.map((_, i) => Math.floor(clamp(raw.hints?.[i], 0, 7, 0)));
+    state.hints = state.hints.map((_, i) => Math.floor(clamp(raw.hints?.[i], 0, 12, 0)));
     for (const id of available(state.stage)) {
       const p = raw.pieces?.[id];
       if (!p || typeof p !== 'object') continue;
@@ -488,8 +488,8 @@
      square to each other, and both holes over both printed ring-and-dots (card points from
      Props/Comb). Seated, it travels and turns with the card. */
   const PT = PPI / 72;
-  // From assets/comb.json (Props/Comb/build_comb.py); 6 x 4 in AD card since 13 Oct 2026.
-  const COMB = { origin: [-16.5, 9.5], holes: [[24, 20], [24, 214]], dots: [[24, 20], [24, 214]] };
+  // From assets/comb.json (Props/Comb/build_comb.py); 6 x 4 in AD card since 13 Oct 2026. The lower mark moved 214 -> 250 on 15 Oct 2026.
+  const COMB = { origin: [-16.5, 9.5], holes: [[24, 20], [24, 250]], dots: [[24, 20], [24, 250]] };
   function combPoints(state) {
     const c = state.pieces.comb, ad = state.pieces.AD;
     return { holes: COMB.holes.map(([x, y]) => onTable('comb', c, [(x - COMB.origin[0]) * PT, (y - COMB.origin[1]) * PT])), dots: COMB.dots.map(([x, y]) => onTable('AD', ad, [x * PT, y * PT])) };
@@ -548,7 +548,7 @@
     state.stage++;
     return 'open';
   }
-  const api = { WHEEL_SYMBOLS, WHEEL_RUNES, ringsOf, runesFor, labels, BOX_ORDER, tryEnvelope, PPI, table, sizes, items, locks, STORY, MAX_ATTEMPTS, earlierLock, duration, shareText, stack, bringBack, finalRoute, arrival, spotFor, initial, available, fresh, restore, attempt, clamp, deal, arrange, release, unpile, repack, retired, pileMembers, STRIP, footprint, snap, onTable, turnAbout, seatComb, followSeat, combPoints, TAFL, taflSquares, markLines };
+  const api = { WHEEL_SYMBOLS, WHEEL_RUNES, ringsOf, runesFor, labels, BOX_ORDER, tryEnvelope, PPI, table, sizes, items, locks, STORY, MAX_ATTEMPTS, earlierLock, duration, shareText, stack, bringBack, finalRoute, arrival, spotFor, initial, available, fresh, restore, attempt, clamp, deal, arrange, release, unpile, repack, retired, pileMembers, STRIP, footprint, snap, onTable, turnAbout, seatComb, followSeat, combPoints, COMB, TAFL, taflSquares, markLines };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.LeifGame = api;
 })(typeof window === 'undefined' ? globalThis : window);

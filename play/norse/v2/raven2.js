@@ -2,6 +2,15 @@
 (() => {
   const G = window.LeifGame;
   const $ = id => document.getElementById(id);
+  // The hints and solutions, with their pictures, come from the puzzle records (build_raven2_hints.py); they replace the short text ones in the data file.
+  for (const lock of G.locks) {
+    const rich = window.RavenHints?.[lock.answer]; if (!rich) continue;
+    lock.hints = rich.hints.map(h => h.text); lock.hintPics = rich.hints.map(h => h.img || null);
+    lock.solution = rich.solution.text; lock.solutionPics = rich.solution.imgs;
+  }
+  // Text with **bold** parts, built without innerHTML.
+  const richText = (el, text) => text.split('**').forEach((part, i) => { if (!part) return; if (i % 2) { const b = document.createElement('b'); b.textContent = part; el.append(b); } else el.append(part); });
+  const hintPicture = pic => { const a = document.createElement('a'), img = new Image(); a.className = 'hint-pic'; a.href = pic.src; a.target = '_blank'; a.rel = 'noopener'; a.title = 'Open the picture full size'; img.src = pic.src; img.alt = pic.alt; img.loading = 'lazy'; a.append(img); return a; };
   const KEY = 'escape-backpack.raven2.v1', ROOM_KEY = 'escape-backpack.raven2.room', NAME_KEY = 'escape-backpack.name', TIPS_KEY = 'escape-backpack.tips';
   const FORMSPREE = 'https://escapepack.ca/api/feedback'; // the site's feedback API (stats Worker)
   const SNAP = 12; // screen pixels: edges this close pull together while dragging (Alt turns it off)
@@ -15,7 +24,7 @@
   const ROOMS = (onThisComputer && params.get('rooms')) || document.querySelector('meta[name=rooms-server]')?.content.trim() || '';
   let room = null, roomCode = '', peers = [], synced = null;
   let dragging = null, gesture = null, lastTap = {}, zoom = 1;
-  let selected = null, scale = 1, z = 5, toastTimer, viewerId = null, compareId = '', opening = false, markerOn = false, busy = false;
+  let selected = null, scale = 1, z = 5, toastTimer, viewerId = null, wsMain = null, compareId = '', compareId2 = '', opening = false, markerOn = false, busy = false;
   const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const wait = ms => new Promise(r => setTimeout(r, reduceMotion() ? 0 : ms));
   const elements = new Map();
@@ -102,13 +111,15 @@
       const fresh = swap() || node; return fresh.animate(back.keyframes, back.options).finished;
     }).catch(() => {}).finally(() => { flipping.delete(id); elements.get(id)?.classList.remove('flipping'); });
   }
+  // The element that shows a prop in the close-up: its place in the workspace, or the single big view.
+  const viewerNode = id => $('viewer-ws').hidden ? $('viewer-art') : $('viewer-ws').querySelector(`[data-id="${id}"]`) || $('viewer-ws');
   function flip(id) {
     if (!id || !(G.items[id].faces?.length > 1) || flipping.has(id)) return;
     const p = pieceState(id); p.face = (p.face + 1) % G.items[id].faces.length; if (id === 'comb') p.seated = false;
     select(id, false); save(); sound('paper');
     const redraw = () => { elements.get(id).replaceChildren(artwork(id, p.face)); position(id); trySeat(id); return elements.get(id).firstElementChild; };
     if ($('viewer').open) {
-      redraw(); turnOver(id, $('viewer-art'), () => { renderViewer(); });
+      redraw(); turnOver(id, viewerNode(id), () => { renderViewer(); return viewerNode(id); });
       doneTip('flip'); setTimeout(() => tip('magnifier', $('viewer-magnify'), 'Small print? Turn on the magnifier (M) and move it over the card. Scroll over the lens to change its strength.'), 650);
     } else turnOver(id, elements.get(id).firstElementChild, redraw);
   }
@@ -416,7 +427,25 @@
       col.append(turnBtn(1, 'next'), w, turnBtn(-1, 'back')); return col;
     }));
     dialVals.forEach((_, i) => paintWheel(i));
+    buildKeypad(); setActiveRing(activeRing);
   }
+  /* Keypad: the quick way to set a ring. The lit ring takes the symbol pressed, then the next ring lights. */
+  let activeRing = 0;
+  function setActiveRing(i) {
+    activeRing = Math.max(0, Math.min(dialVals.length - 1, i));
+    dialWheels().forEach((w, k) => w.classList.toggle('active', k === activeRing));
+    $('keypad').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.sym === WS[dialVals[activeRing]]));
+  }
+  function buildKeypad() {
+    $('keypad').replaceChildren(...WS.map(sym => {
+      const b = document.createElement('button'); b.type = 'button'; b.dataset.sym = sym; b.textContent = symShow(sym);
+      b.className = /[A-Z]/.test(sym) ? 'alpha' : sym === ' ' ? 'blank-key' : '';
+      b.setAttribute('aria-label', sym === ' ' ? `Ring ${RING[activeRing]}: blank` : `Ring ${RING[activeRing]}: ${sym}`);
+      b.addEventListener('click', () => { setDial(activeRing, sym); sound('tick'); clearWrongMessage(); setActiveRing(activeRing + 1); });
+      return b;
+    }));
+  }
+  function clearWrongMessage() { if ($('lock-message').className === 'error') { $('lock-message').textContent = ''; $('lock-message').className = ''; } }
   function paintWheel(i, dir) {
     const w = dialWheels()[i], n = WS.length, v = dialVals[i];
     w.querySelector('.prev').textContent = symShow(WS[(v + n - 1) % n]); w.querySelector('.cur').textContent = symShow(WS[v]); w.querySelector('.next').textContent = symShow(WS[(v + 1) % n]);
@@ -433,13 +462,14 @@
   }
   const dialWheels = () => [...$('dial').querySelectorAll('.wheel')];
   function turnWheel(i, d) {
-    const n = WS.length; dialVals[i] = ((dialVals[i] + d) % n + n) % n; paintWheel(i, d); sound('tick');
-    if ($('lock-message').className === 'error') { $('lock-message').textContent = ''; $('lock-message').className = ''; }
+    const n = WS.length; dialVals[i] = ((dialVals[i] + d) % n + n) % n; paintWheel(i, d); sound('tick'); setActiveRing(i);
+    clearWrongMessage();
   }
-  function setDial(i, ch) { const k = WS.indexOf(ch.toUpperCase()); if (k < 0) return false; const d = k === dialVals[i] ? 0 : 1; dialVals[i] = k; paintWheel(i, d); return true; }
+  function setDial(i, ch) { const k = WS.indexOf(ch.toUpperCase()); if (k < 0) return false; const d = k === dialVals[i] ? 0 : 1; dialVals[i] = k; paintWheel(i, d); setActiveRing(i); return true; }
   function wireWheel(w, i) {
     let drag = null;
-    w.addEventListener('pointerdown', e => { if (e.button !== 0 || w.disabled) return; try { w.setPointerCapture(e.pointerId); } catch (_) { /* gone */ } drag = { last: e.clientY }; });
+    w.addEventListener('focus', () => setActiveRing(i));
+    w.addEventListener('pointerdown', e => { if (e.button !== 0 || w.disabled) return; setActiveRing(i); try { w.setPointerCapture(e.pointerId); } catch (_) { /* gone */ } drag = { last: e.clientY }; });
     w.addEventListener('pointermove', e => {
       if (!drag) return; const dy = e.clientY - drag.last;
       if (Math.abs(dy) >= 14) { turnWheel(i, dy < 0 ? 1 : -1); drag.last = e.clientY; }
@@ -472,7 +502,9 @@
     const labels = [...lock.hints.map((_, i) => `Hint ${i + 1}`), 'Solution'], solution = lock.hints.length;
     const texts = [...lock.hints, lock.solution].map((text, i) => {
       const p = document.createElement('p'); p.className = 'hint'; p.id = `hint-${i}`; p.hidden = !hintsOpen.has(i);
-      const b = document.createElement('b'); b.textContent = labels[i] + ' · '; p.append(b, text); return p;
+      const b = document.createElement('b'); b.textContent = labels[i] + ' · '; p.append(b); richText(p, text);
+      const pics = i === solution ? (lock.solutionPics || []) : [lock.hintPics?.[i]].filter(Boolean);
+      pics.forEach(pic => p.append(hintPicture(pic))); return p;
     });
     labels.forEach((label, i) => {
       const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.className = i === solution ? 'solution' : '';
@@ -488,12 +520,22 @@
     $('hints').replaceChildren(row, ...texts);
   }
   function openViewer(id) {
-    hideTools(); viewerId = id; select(id);
-    $('viewer-compare').replaceChildren(new Option('Choose a keepsake…', ''), ...available().filter(k => k !== id && !pieceState(k).stowed).map(k => new Option(displayName(k), k)));
-    $('viewer-compare').value = available().includes(compareId) && compareId !== id ? compareId : '';
+    hideTools(); viewerId = wsMain = id; select(id); if (compareId === id) compareId = ''; if (compareId2 === id) compareId2 = '';
+    fillCompare();
     if (!$('viewer').open) $('viewer').showModal(); renderViewer(); placeTurnHandle(); renderViewerNote();
     doneTip('tools'); if (G.items[id].faces?.length > 1) setTimeout(() => tip('flip', $('viewer-flip'), 'Liv writes on the back of everything. Flip it over.'), 350);
   }
+  // The "Also show" choices: up to two more keepsakes join the one that was opened.
+  function fillCompare() {
+    const pool = available().filter(k => k !== wsMain && !pieceState(k).stowed);
+    if (!pool.includes(compareId)) compareId = '';
+    if (!pool.includes(compareId2) || !compareId || compareId2 === compareId) compareId2 = '';
+    const fill = (sel, first, skip, cur) => { sel.replaceChildren(new Option(first, ''), ...pool.filter(k => k !== skip).map(k => new Option(displayName(k), k))); sel.value = cur; };
+    fill($('viewer-compare'), 'Choose a keepsake…', compareId2, compareId); fill($('viewer-compare2'), 'and another…', compareId, compareId2);
+    $('viewer-compare2').hidden = !compareId;
+  }
+  // Everything in the close-up: the opened keepsake, then up to two more.
+  const wsMembers = () => { const list = [wsMain]; for (const k of [compareId, compareId2]) if (k && !list.includes(k) && available().includes(k) && !pieceState(k).stowed) list.push(k); return list; };
   // Draw a prop into a close-up box, fitted to slotW × slotH, as it lies on the table.
   function drawInto(box, id, slotW, slotH) {
     const item = G.items[id], p0 = pieceState(id), p = item.freeRotate ? { ...p0, rot: 0 } : p0, sideways = p.rot % 180 !== 0;
@@ -505,18 +547,111 @@
     Object.assign(art.style, { position: 'absolute', width: item.w * fit + 'px', height: item.h * fit + 'px', left: (boxW - item.w) * fit / 2 + 'px', top: (boxH - item.h) * fit / 2 + 'px', transform: `rotate(${p.rot}deg)` });
     box.replaceChildren(art);
   }
-  function renderViewer() {
-    if (!viewerId) return;
-    const item = G.items[viewerId], side = compareId && compareId !== viewerId && available().includes(compareId) ? compareId : '';
+  // Title, tools and note follow the keepsake that is active in the close-up.
+  function viewerChrome(ws) {
+    const item = G.items[viewerId];
     $('viewer-title').textContent = item.name; $('viewer-flip').disabled = !(item.faces?.length > 1);
-    const markable = item.marker && !pieceState(viewerId).face; if (!markable) markerOn = false;
+    const markable = !ws && item.marker && !pieceState(viewerId).face; if (!markable) markerOn = false;
     $('viewer-marker').hidden = !markable; $('viewer-marker').setAttribute('aria-pressed', String(markerOn)); $('viewer-undo').hidden = $('viewer-wipe').hidden = !markerOn;
     $('viewer-scroll').classList.toggle('marking', markerOn);
-    const host = $('viewer-scroll'), w = host.clientWidth - 40, h = host.clientHeight - 90;
-    $('viewer-side').hidden = !side; host.classList.toggle('comparing', !!side);
-    drawInto($('viewer-art'), viewerId, side ? (w - 24) / 2 : w, h);
-    if (side) drawInto($('viewer-side'), side, (w - 24) / 2, h); else $('viewer-side').replaceChildren();
+    $('ws-help').hidden = !ws; if (ws) $('ws-help').textContent = `${displayName(viewerId)} is selected. Drag any keepsake to move it; Rotate, Flip and Note act on the selected one.`;
+    $('viewer-ws').querySelectorAll('.ws-prop').forEach(el => el.classList.toggle('active', el.dataset.id === viewerId));
+  }
+  function renderViewer() {
+    if (!viewerId || !wsMain) return;
+    const members = wsMembers(), ws = members.length > 1, host = $('viewer-scroll');
+    if (!members.includes(viewerId)) viewerId = wsMain;
+    viewerChrome(ws);
+    host.classList.toggle('workspace', ws); $('viewer-art').hidden = ws; $('viewer-ws').hidden = !ws;
+    if (ws) renderWorkspace(members, host.clientWidth - 40, host.clientHeight - 90);
+    else { $('viewer-ws').replaceChildren(); wsSeated = false; wsKey = ''; drawInto($('viewer-art'), viewerId, host.clientWidth - 40, host.clientHeight - 90); }
     refreshLens();
+  }
+  /* The close-up workspace: two or three keepsakes at one common scale, so they keep their real sizes
+     against each other. Drag any of them; Rotate and Flip act on the selected one. Edges snap together
+     (Alt turns that off), and Aud's comb settles over the card's two ring-and-dots. */
+  let wsPos = {}, wsKey = '', wsK = 1, wsSeated = false, wsDrag = null, wsZ = 1;
+  const wsOrder = {};
+  const wsFoot = id => G.footprint(id, { ...pieceState(id), x: 0, y: 0 });
+  function wsRect(id) {
+    const it = G.items[id], p = pieceState(id), pos = wsPos[id], w = it.w * wsK, h = it.h * wsK, a = p.rot * Math.PI / 180, c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a));
+    const bw = w * c + h * s, bh = w * s + h * c; return { x: pos.x + (w - bw) / 2, y: pos.y + (h - bh) / 2, w: bw, h: bh };
+  }
+  function renderWorkspace(members, W, H) {
+    const ws = $('viewer-ws'), key = members.join(',') + '|' + Math.round(W) + 'x' + Math.round(H);
+    ws.style.width = W + 'px'; ws.style.height = H + 'px';
+    if (key !== wsKey) { // a new set of keepsakes, or a new window size: lay them out side by side
+      wsKey = key; wsSeated = false; wsPos = {}; wsDrag = null;
+      const GAP = 0.25 * G.PPI, total = members.reduce((a, id) => a + wsFoot(id).w, 0) + GAP * (members.length - 1), tall = Math.max(...members.map(id => wsFoot(id).h));
+      const PAD = 36; wsK = Math.max(0.02, Math.min((W - 2 * PAD) / total, (H - 2 * PAD) / tall)); let x = (W - total * wsK) / 2;
+      members.forEach(id => { const it = G.items[id], f = wsFoot(id); wsPos[id] = { x: x + (f.w - it.w) * wsK / 2, y: (H - f.h * wsK) / 2 + (f.h - it.h) * wsK / 2 }; x += (f.w + GAP) * wsK; });
+    }
+    ws.replaceChildren(...members.map(id => {
+      const it = G.items[id], p = pieceState(id), el = document.createElement('div');
+      el.className = 'ws-prop'; el.dataset.id = id; el.title = `${displayName(id)}: drag to move`;
+      const drawn = artwork(id, p.face, it.w * wsK), art = it.widget ? Object.assign(document.createElement('div'), { className: 'ws-widget' }) : drawn;
+      if (it.widget) art.append(drawn);
+      el.append(art); el.style.zIndex = 1 + (wsOrder[id] || 0); placeWs(id, el); wireWs(el, id); return el;
+    }));
+    wsCheckSeat(false); ws.querySelectorAll('.ws-prop').forEach(el => el.classList.toggle('active', el.dataset.id === viewerId));
+  }
+  function placeWs(id, el = $('viewer-ws').querySelector(`[data-id="${id}"]`)) {
+    if (!el || !wsPos[id]) return; const it = G.items[id], pos = wsPos[id];
+    Object.assign(el.style, { width: it.w * wsK + 'px', height: it.h * wsK + 'px', left: pos.x + 'px', top: pos.y + 'px', transform: `rotate(${pieceState(id).rot}deg)` });
+  }
+  function wireWs(el, id) {
+    el.addEventListener('pointerdown', e => {
+      if (e.button !== 0 || lensOn || e.target.closest('.tally,.tafl')) return;
+      e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (_) { /* gone */ }
+      if (viewerId !== id) { viewerId = id; select(id); viewerChrome(true); renderViewerNote(); }
+      wsOrder[id] = ++wsZ; el.style.zIndex = 1 + wsOrder[id];
+      wsDrag = { id, x: e.clientX, y: e.clientY, px: wsPos[id].x, py: wsPos[id].y, cx: wsPos.comb?.x, cy: wsPos.comb?.y, carry: id === 'AD' && wsSeated, moved: false };
+      if (id === 'comb') wsSeated = false;
+      el.classList.add('dragging');
+    });
+    el.addEventListener('pointermove', e => {
+      if (!wsDrag || wsDrag.id !== id) return; const dx = e.clientX - wsDrag.x, dy = e.clientY - wsDrag.y;
+      if (!wsDrag.moved && Math.hypot(dx, dy) < 3) return; wsDrag.moved = true;
+      wsPos[id].x = wsDrag.px + dx; wsPos[id].y = wsDrag.py + dy;
+      if (!e.altKey) wsSnap(id);
+      // keep the keepsake's edges on screen, so it can never be lost off the side
+      { const r = wsRect(id), W = $('viewer-ws').offsetWidth, H = $('viewer-ws').offsetHeight;
+        wsPos[id].x += Math.max(0, -r.x) - Math.max(0, r.x + r.w - W); wsPos[id].y += Math.max(0, -r.y) - Math.max(0, r.y + r.h - H); }
+      placeWs(id, el);
+      if (wsDrag.carry && wsPos.comb) { wsPos.comb.x = wsDrag.cx + wsPos[id].x - wsDrag.px; wsPos.comb.y = wsDrag.cy + wsPos[id].y - wsDrag.py; placeWs('comb'); }
+      refreshLens();
+    });
+    const end = () => { if (!wsDrag || wsDrag.id !== id) return; const moved = wsDrag.moved; wsDrag = null; el.classList.remove('dragging'); if (moved) wsCheckSeat(true); };
+    el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+  }
+  // Pull the dragged keepsake's edges onto its neighbours' edges when they come within a few pixels.
+  function wsSnap(id) {
+    if (G.items[id].noSnap) return; const T = 10, r = wsRect(id); let bx = null, by = null;
+    for (const o of Object.keys(wsPos)) {
+      if (o === id || G.items[o].noSnap) continue; const q = wsRect(o);
+      const yNear = r.y < q.y + q.h + T && q.y < r.y + r.h + T, xNear = r.x < q.x + q.w + T && q.x < r.x + r.w + T;
+      if (yNear) for (const d of [q.x - r.x, q.x + q.w - r.x, q.x - (r.x + r.w), q.x + q.w - (r.x + r.w)]) if (Math.abs(d) <= T && (bx === null || Math.abs(d) < Math.abs(bx))) bx = d;
+      if (xNear) for (const d of [q.y - r.y, q.y + q.h - r.y, q.y - (r.y + r.h), q.y + q.h - (r.y + r.h)]) if (Math.abs(d) <= T && (by === null || Math.abs(d) < Math.abs(by))) by = d;
+    }
+    if (bx !== null) wsPos[id].x += bx;
+    if (by !== null) wsPos[id].y += by;
+  }
+  // A point of a keepsake (table units from its top-left corner) in workspace pixels.
+  function wsPoint(id, [lx, ly]) {
+    const it = G.items[id], pos = wsPos[id], a = pieceState(id).rot * Math.PI / 180, k = wsK, vx = lx * k - it.w * k / 2, vy = ly * k - it.h * k / 2;
+    return [pos.x + it.w * k / 2 + vx * Math.cos(a) - vy * Math.sin(a), pos.y + it.h * k / 2 + vx * Math.sin(a) + vy * Math.cos(a)];
+  }
+  // The comb settles over the card's ring-and-dots, as the real one does: comb face up, message side up, square to each other.
+  function wsCheckSeat(announce) {
+    const c = state.pieces.comb, ad = state.pieces.AD;
+    const fits = wsPos.comb && wsPos.AD && c && ad && ad.face === 1 && c.face === 0 && ((c.rot - ad.rot) % 360 + 360) % 360 === 0;
+    if (!fits) { wsSeated = false; return; }
+    const PT = G.PPI / 72, C = G.COMB, dist = pts => Math.max(Math.hypot(pts.h[0][0] - pts.d[0][0], pts.h[0][1] - pts.d[0][1]), Math.hypot(pts.h[1][0] - pts.d[1][0], pts.h[1][1] - pts.d[1][1]));
+    const pts = { h: C.holes.map(([x, y]) => wsPoint('comb', [(x - C.origin[0]) * PT, (y - C.origin[1]) * PT])), d: C.dots.map(([x, y]) => wsPoint('AD', [x * PT, y * PT])) };
+    if (!announce) { wsSeated = dist(pts) < 1.5; return; }
+    if (dist(pts) > 22) { wsSeated = false; return; }
+    wsPos.comb.x += (pts.d[0][0] + pts.d[1][0] - pts.h[0][0] - pts.h[1][0]) / 2; wsPos.comb.y += (pts.d[0][1] + pts.d[1][1] - pts.h[0][1] - pts.h[1][1]) / 2;
+    placeWs('comb'); if (!wsSeated) { wsSeated = true; sound('drop'); toast('The comb settles into place.'); } refreshLens();
   }
   $('stow').onclick = () => { if (!selected) return; G.unpile(state, selected); pieceState(selected).stowed = true; positionAll(); select(null); renderShelf(); save(); };
   $('tidy').onclick = () => {
@@ -549,9 +684,13 @@
   async function presentUnlock(lock, local, by) {
     busy = true; hideBanner(); closePileMenu();
     const index = G.locks.indexOf(lock), chapter = G.finalRoute(index + 1);
-    const env = $('box').querySelector(`.envelope[data-env="${index}"]`), from = env.getBoundingClientRect();
+    const env = $('box').querySelector(`.envelope[data-env="${index}"]`);
+    // The box lives in the code pop-up: when that is shut (someone else opened it), the envelopes fly from the button.
+    const spot = () => { const r = env.getBoundingClientRect(); return r.width ? r : $('open-code').getBoundingClientRect(); };
+    let from = spot();
     if (local) { $('cypher').classList.add('matched'); $('lock-message').className = ''; $('lock-message').textContent = 'The runes match. The envelope opens.'; sound('unlock'); await wait(380); }
     env.classList.add('opening'); sound('open'); await wait(650);
+    if ($('code-dialog').open) { from = spot(); $('code-dialog').close(); }
     const size = state.table;
     let crowded = local && index + 1 === G.locks.length - 1 ? G.bringBack(state) : false;
     if (local) selected = lock.releases[0];
@@ -564,8 +703,10 @@
     showBanner(`Envelope opened · ${G.labels[index]}`, (by ? `${by} opened it. ` : '') + lock.message
       + (crowded ? ' The table is full, so some lie on top of others: Tidy table makes room.' : ''), index);
     busy = false;
-    if (chapter) showChapter(lock); else if (local) $('dial').querySelector('.wheel')?.focus();
+    if (chapter) showChapter(lock); else if (local) $('open-code').focus({ preventScroll: true });
   }
+  // The code pop-up: the cypher wheel and the box of envelopes, opened from the big button.
+  $('open-code').onclick = () => { $('code-puzzle').textContent = `Puzzle ${state.stage + 1} of ${G.locks.length}`; $('code-dialog').showModal(); dialWheels()[activeRing]?.focus({ preventScroll: true }); doneTip('wheel'); };
   // Each new prop flies from the pocket's place on the backpack to where it lies on the table.
   function flyIn(ids, from) {
     if (reduceMotion() || !from.width) return Promise.resolve();
@@ -601,10 +742,8 @@
   function hideBanner() { clearTimeout(bannerTimer); $('unlock-banner').hidden = true; }
   $('banner-close').onclick = hideBanner;
   $('notes').value = state.notes; $('notes').oninput = () => { state.notes = $('notes').value; save(); };
-  $('viewer-compare').onchange = () => { compareId = $('viewer-compare').value; renderViewer(); };
-  // Double-click the side prop to swap places, so Flip and Rotate act on it.
-  $('viewer-side').title = 'Double-click to swap it with the main view';
-  $('viewer-side').addEventListener('dblclick', () => { if (!compareId) return; const main = viewerId; openViewer(compareId); compareId = main; $('viewer-compare').value = main; renderViewer(); });
+  $('viewer-compare').onchange = () => { compareId = $('viewer-compare').value; fillCompare(); renderViewer(); };
+  $('viewer-compare2').onchange = () => { compareId2 = $('viewer-compare2').value; fillCompare(); renderViewer(); };
   $('viewer-flip').onclick = () => flip(viewerId); $('viewer-rotate').onclick = () => rotate(viewerId);
   $('help').onclick = () => { $('intro').showModal(); $('begin').focus(); }; $('begin').onclick = () => $('intro').close();
   document.querySelectorAll('[data-close]').forEach(button => button.onclick = () => button.closest('dialog').close());
@@ -659,7 +798,7 @@
   const lensEl = document.createElement('div'), lensContent = document.createElement('div');
   lensEl.id = 'lens'; lensEl.setAttribute('aria-hidden', 'true'); lensEl.hidden = true;
   lensContent.className = 'lens-content'; lensEl.append(lensContent); document.body.append(lensEl);
-  const lensSurface = () => !$('viewer').open ? $('table') : lensAt?.target?.closest?.('#viewer-side') && !$('viewer-side').hidden ? $('viewer-side') : $('viewer-art');
+  const lensSurface = () => !$('viewer').open ? $('table') : !$('viewer-ws').hidden ? $('viewer-ws') : $('viewer-art');
   const artSignature = el => [...el.querySelectorAll('img,image')].map(img => img.getAttribute('src') || img.getAttribute('href')).join('|');
   function refreshLens() {
     if (!lensOn) return;
@@ -703,7 +842,7 @@
   }
   $('magnify').onclick = $('viewer-magnify').onclick = () => setLens(!lensOn);
   document.addEventListener('keydown', e => {
-    if (e.defaultPrevented || e.target.closest?.('input,textarea,select,.wheel') || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.defaultPrevented || e.target.closest?.('input,textarea,select,.wheel,.keypad') || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key.toLowerCase() === 'm') { e.preventDefault(); setLens(!lensOn); }
     if (!document.querySelector('dialog[open]') && ['+', '=', '-', '0'].includes(e.key)) { e.preventDefault(); (e.key === '0' ? $('zoom-fit') : e.key === '-' ? $('zoom-out') : $('zoom-in')).click(); }
     if (e.key === 'Escape' && lensOn && !document.querySelector('dialog[open]')) setLens(false);
@@ -842,7 +981,7 @@
   turnHandle.addEventListener('keydown', e => { if (selected && (e.key === '[' || e.key === ']')) { e.preventDefault(); turn(selected, pieceState(selected).rot + (e.key === '[' ? -1 : 1) * (e.shiftKey ? 0.1 : 1)); save(); } });
   const showTurnTip = () => { if (!turnTipShown && G.items[selected]?.freeRotate) { turnTipShown = true; toast('Drag the round handle to turn the ruler around its 0 mark. Shift: 15° steps. [ and ]: one degree.'); } };
   document.addEventListener('click', e => { if (e.target.closest?.('.piece')) showTurnTip(); });
-  $('viewer').addEventListener('close', () => { placeTurnHandle(); for (const id of [viewerId, compareId]) if (id && (G.items[id]?.widget || G.items[id]?.marker) && elements.get(id)) elements.get(id).replaceChildren(artwork(id, pieceState(id).face)); });
+  $('viewer').addEventListener('close', () => { placeTurnHandle(); for (const id of [viewerId, wsMain, compareId, compareId2]) if (id && (G.items[id]?.widget || G.items[id]?.marker) && elements.get(id)) elements.get(id).replaceChildren(artwork(id, pieceState(id).face)); });
   $('table').addEventListener('transitionend', e => { if (e.target === $('table')) placeTurnHandle(); }); // after the zoom animation settles
 
   /* The treasure tally: four ten-sided wheels with seven-segment digits (PR-24), drawn in
@@ -969,7 +1108,7 @@
   }
   $('opened-go').onclick = () => $('opened').close();
   $('opened').addEventListener('close', () => {
-    if (state.stage === G.locks.length) $('complete').scrollIntoView({ block: 'nearest' }); else $('dial').querySelector('.wheel')?.focus();
+    if (state.stage === G.locks.length) $('complete').scrollIntoView({ block: 'nearest' }); else $('open-code').focus({ preventScroll: true });
     setTimeout(laterTips, 600);
   });
 
@@ -1054,7 +1193,7 @@
     if (text.trim()) state.itemNotes[id] = text; else delete state.itemNotes[id];
     position(id); $('viewer-note-btn').classList.toggle('has-note', !!text.trim()); renderPins(); saveSoon();
   };
-  $('viewer').addEventListener('close', () => { noteOpen = false; $('viewer-note').hidden = true; if (tipEl?.closest('dialog')) dropTip(); setTimeout(() => tip('wheel', $('dial'), 'Found a code? Turn the four rings (or type it: space is the blank), read the runes, then click the envelope marked with them. Hints are just below if you get stuck.'), 400); });
+  $('viewer').addEventListener('close', () => { noteOpen = false; $('viewer-note').hidden = true; if (tipEl?.closest('dialog')) dropTip(); setTimeout(() => tip('wheel', $('open-code'), 'Found a code? Press “Think you found the code…”, set it on the cypher wheel, read the runes, then click the envelope marked with them. Hints are just below if you get stuck.'), 400); });
 
   /* Tips: one small bubble at a time, shown the first time each thing is useful. They never
      give away a puzzle: only how to handle the keepsakes. "No more tips" turns them all off. */
@@ -1212,7 +1351,7 @@
     else for (const [id, art] of touched) { if (art) refreshPiece(id); elements.get(id)?.classList.add('remote'); position(id); setTimeout(() => elements.get(id)?.classList.remove('remote'), 200); }
     renderHints(); renderAttempts(); renderShelf(); renderPins(); renderViewerNote(); fitTable();
     if (state.stage === G.locks.length) renderComplete();
-    if ($('viewer').open && touched.some(([id]) => id === viewerId || id === compareId)) renderViewer();
+    if ($('viewer').open && touched.some(([id]) => id === viewerId || id === wsMain || id === compareId || id === compareId2)) renderViewer();
   }
   // Live drags and pointers, not saved.
   function remoteMove(who, id, x, y, rot) {

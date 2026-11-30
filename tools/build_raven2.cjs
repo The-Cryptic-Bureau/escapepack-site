@@ -7,6 +7,9 @@ const source = path.resolve(process.argv[2] || path.join(__dirname, '../../Norse
 const target = path.resolve(__dirname, '../play/norse/v2');
 const game = require(path.join(source, 'raven2-data.js'));
 const assetPaths = new Set(Object.values(game.items).flatMap(item => item.faces || []));
+// Hint pictures (written into raven2-hints.js by build_raven2_hints.py from the puzzle records).
+const hintData = require(path.join(source, 'raven2-hints.js'));
+for (const entry of Object.values(hintData)) for (const pic of [...entry.hints.map(h => h.img), ...entry.solution.imgs]) if (pic) assetPaths.add(pic.src);
 assetPaths.add('../Fonts/Cinzel/Cinzel-VariableFont_wght.ttf');
 assetPaths.add('./assets/Caveat-Medium.woff2'); // Liv's handwriting font (SIL OFL); its licence is shipped with it
 assetPaths.add('./assets/Caveat-OFL.txt');
@@ -23,9 +26,10 @@ fs.mkdirSync(path.join(target, 'assets'), { recursive: true });
 for (const [name, asset] of names) fs.copyFileSync(path.resolve(source, asset), path.join(target, 'assets', name));
 const rebase = text => text
   .replaceAll('../Web/Postcards/', './assets/')
+  .replaceAll('../Web/Hints/', './assets/')
   .replaceAll('./assets/v2/', './assets/')
   .replaceAll('../Fonts/Cinzel/', './assets/');
-for (const filename of ['Raven_V2.html', 'leif.css', 'raven2.css', 'raven2.js', 'raven2-data.js', 'raven2-sizes.js', 'table-layout2.js', 'leif-sound.js', 'leif-room.js']) {
+for (const filename of ['Raven_V2.html', 'leif.css', 'raven2.css', 'raven2.js', 'raven2-data.js', 'raven2-hints.js', 'raven2-sizes.js', 'table-layout2.js', 'leif-sound.js', 'leif-room.js']) {
   let text = rebase(fs.readFileSync(path.join(source, filename), 'utf8'));
   if (filename === 'Raven_V2.html') {
     const home = '<span class="brand-kicker">Escape Backpack</span>';

@@ -6,7 +6,7 @@
 <!-- Play together: the escapepack-rooms worker's address, e.g. wss://rooms.escapepack.ca. Empty hides the feature. -->
 <meta name="rooms-server" content="">
 <link rel="stylesheet" href="leif.css"><link rel="stylesheet" href="raven2.css">
-<script src="raven2-sizes.js" defer></script><script src="table-layout2.js" defer></script><script src="raven2-data.js" defer></script><script src="leif-sound.js" defer></script><script src="leif-room.js" defer></script><script src="raven2.js" defer></script>
+<script src="raven2-sizes.js" defer></script><script src="table-layout2.js" defer></script><script src="raven2-data.js" defer></script><script src="raven2-hints.js" defer></script><script src="leif-sound.js" defer></script><script src="leif-room.js" defer></script><script src="raven2.js" defer></script>
 </head>
 <body>
 <header class="masthead">
@@ -36,18 +36,10 @@
 <aside class="backpack" aria-label="Box and progress">
   <div class="pack-head"><p class="eyebrow">Your box</p><span id="lock-count" class="lock-count"></span></div>
   <div class="pack-grid">
-    <div class="pack-art"><p class="sr-only" id="box-title"></p><div id="box" class="box" role="group" aria-labelledby="box-title"></div><p class="box-note">Thirteen envelopes lie loose in the box. Each is marked with four runes.</p></div>
     <div class="pack-lock">
-      <section id="lock-panel" aria-labelledby="lock-name"><p class="eyebrow" id="lock-number"></p><h2 id="lock-name">The cypher wheel</h2><p class="lock-nudge" id="lock-nudge"></p>
-        <div class="cypher" id="cypher">
-          <ol class="cypher-steps"><li><b>1 SET THE CODE</b></li></ol>
-          <div class="dial" id="dial" role="group" aria-label="Code windows"></div>
-          <p class="cypher-blank">Three digits? First window: leave it blank, not zero.</p>
-          <ol class="cypher-steps" start="2"><li><b>2 READ THE RUNES</b></li></ol>
-          <div class="rune-windows" id="rune-windows" role="group"></div>
-          <p class="cypher-step3"><b>3</b> Open the envelope with these runes.</p>
-        </div><input id="combination" class="sr-only" tabindex="-1" aria-hidden="true" autocomplete="off">
-        <p id="lock-message" role="status"></p><div id="attempts" class="attempts"></div><div id="hints" class="hints"></div></section>
+      <section id="lock-panel" aria-labelledby="lock-name"><p class="eyebrow" id="lock-number"></p><h2 id="lock-name">Open the next envelope</h2><p class="lock-nudge" id="lock-nudge"></p>
+        <button type="button" id="open-code" class="code-cta" aria-haspopup="dialog"><span class="cta-main">Think you found the code…</span><span class="cta-sub">Opens the cypher wheel and the box of envelopes</span></button>
+        <div id="hints" class="hints"></div></section>
       <section id="complete" hidden><p class="eyebrow">The last envelope opens</p><h2>You found her route.</h2><div class="liv-hand" id="ending-letter"></div>
         <dl class="ending-stats" id="ending-stats"></dl>
         <label for="team-name" class="team-label">Name for the certificate</label><input id="team-name" maxlength="40" placeholder="Your name or team" autocomplete="off">
@@ -71,18 +63,35 @@
 </div></dialog>
 
 <dialog id="intro" aria-labelledby="intro-title"><div class="dialog-top"><h2 id="intro-title">How to play</h2><button data-close>Close</button></div><div class="intro-body help-body">
-  <p>Liv’s keepsakes lie on the table at real size. Read them, turn them over and put them together. When you find a code, set it on the cypher wheel beside the box. The wheel shows four runes: open the envelope marked with the same runes. Each envelope holds more keepsakes.</p>
+  <p>Liv’s keepsakes lie on the table at real size. Read them, turn them over and put them together. When you think you have a code, press “Think you found the code…”: a pop-up shows the cypher wheel and the box of envelopes. Set the code (keypad or ring arrows); the wheel shows four runes: open the envelope marked with the same runes. Each envelope holds more keepsakes.</p>
   <div class="help-grid">
     <section><h3>Mouse</h3><ul><li><b>Drag</b> to move. Edges snap together; hold <kbd>Alt</kbd> to place freely.</li><li><b>Hover</b> for Zoom, Rotate, Flip and Move.</li><li><b>Double-click</b> for a readable close-up.</li><li><kbd>Ctrl</kbd> + scroll, or <b>+ / −</b>, zooms the table; drag the empty table to pan.</li></ul></section>
     <section><h3>Tablet</h3><ul><li><b>Tap</b> a keepsake for its tools; <b>double-tap</b> for a close-up.</li><li><b>Pinch</b> the table to zoom, drag the empty table to pan.</li><li>Hold a keepsake and <b>twist with a second finger</b> to turn it.</li></ul></section>
-    <section><h3>Keyboard</h3><ul><li><kbd>M</kbd> magnifier (scroll over the lens for strength)</li><li><kbd>R</kbd> rotate, <kbd>F</kbd> flip, <kbd>Enter</kbd> close-up</li><li><kbd>+</kbd> <kbd>−</kbd> <kbd>0</kbd> zoom, arrows move a keepsake</li><li>On the wheel: type the code (space is the blank), or <kbd>↑</kbd> next <kbd>↓</kbd> back</li></ul></section>
+    <section><h3>Keyboard</h3><ul><li><kbd>M</kbd> magnifier (scroll over the lens for strength)</li><li><kbd>R</kbd> rotate, <kbd>F</kbd> flip, <kbd>Enter</kbd> close-up</li><li><kbd>+</kbd> <kbd>−</kbd> <kbd>0</kbd> zoom, arrows move a keepsake</li><li>On the wheel: pick symbols on the keypad, type the code (space is the blank), or <kbd>↑</kbd> next <kbd>↓</kbd> back</li></ul></section>
   </div>
   <p class="muted">Hints are optional: under the wheel, open Hint 1, 2, 3 …, or the Solution. New keepsakes never push yours aside. Only Tidy table moves them, stacking older keepsakes in piles (click a pile’s name to take one out); for the last envelope, every postcard and map comes back out. Progress saves in this browser; “Save a copy” keeps a backup or moves it to another device.</p>
   <button class="primary" id="begin" autofocus>Back to the table</button></div></dialog>
 
-<dialog id="viewer" aria-labelledby="viewer-title"><h2 id="viewer-title" class="sr-only"></h2><div id="viewer-scroll"><div id="viewer-art"></div><div id="viewer-side" hidden></div></div>
+<dialog id="code-dialog" class="code-dialog" aria-labelledby="code-title"><div class="dialog-top"><h2 id="code-title">The cypher wheel and your box</h2><span class="muted" id="code-puzzle"></span><button data-close>Close</button></div>
+  <div class="code-body">
+    <div class="code-wheel">
+      <div class="cypher" id="cypher">
+        <ol class="cypher-steps"><li><b>1 SET THE CODE</b></li></ol>
+        <div class="dial" id="dial" role="group" aria-label="Code windows"></div>
+        <div class="keypad" id="keypad" role="group" aria-label="Symbols for the lit ring"></div>
+        <p class="cypher-blank">Each ring holds the digits 0 to 9, a blank and the letters A B D E K L M O S. Pick the lit ring’s symbol on the keypad, or turn it with its arrows. Three digits? Leave the first ring blank (␣), not zero.</p>
+        <ol class="cypher-steps" start="2"><li><b>2 READ THE RUNES</b></li></ol>
+        <div class="rune-windows" id="rune-windows" role="group"></div>
+        <p class="cypher-step3"><b>3</b> Open the envelope with these runes.</p>
+      </div><input id="combination" class="sr-only" tabindex="-1" aria-hidden="true" autocomplete="off">
+      <p id="lock-message" role="status"></p><div id="attempts" class="attempts"></div>
+    </div>
+    <div class="pack-art"><p class="sr-only" id="box-title"></p><div id="box" class="box" role="group" aria-labelledby="box-title"></div><p class="box-note">Thirteen envelopes lie loose in the box. Each is marked with four runes.</p></div>
+  </div></dialog>
+
+<dialog id="viewer" aria-labelledby="viewer-title"><h2 id="viewer-title" class="sr-only"></h2><div id="viewer-scroll"><div id="viewer-art"></div><div id="viewer-ws" class="viewer-ws" hidden></div></div><p id="ws-help" class="ws-help" role="status" hidden></p>
   <div id="viewer-note" class="viewer-note" hidden><label for="viewer-note-text">Your note on <span id="viewer-note-name"></span></label><textarea id="viewer-note-text" maxlength="1000" placeholder="What did you notice?"></textarea><span class="muted" id="viewer-note-shared"></span></div>
-  <div id="viewer-tools" class="prop-tools" role="toolbar" aria-label="Close-up actions"><button aria-keyshortcuts="M" id="viewer-magnify" aria-pressed="false" title="Magnifying glass (M); scroll over it to change its strength"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg>Magnifier<kbd class="key" aria-hidden="true">M</kbd></button><button aria-keyshortcuts="R" id="viewer-rotate" title="Rotate a quarter turn (R)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 3.5v4.8h-4.8"/></svg>Rotate<kbd class="key" aria-hidden="true">R</kbd></button><button aria-keyshortcuts="F" id="viewer-flip" title="Turn over (F)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18" stroke-dasharray="2 2.5"/><path d="M9 7L3.5 17H9z"/><path d="M15 7l5.5 10H15z"/></svg>Flip<kbd class="key" aria-hidden="true">F</kbd></button><button id="viewer-move" title="Back to the table, carrying this prop; click to put it down"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>Move</button><button id="viewer-note-btn" aria-pressed="false" title="Pin a note to this keepsake"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v12l-4 4H5z"/><path d="M15 20v-4h4M8.5 9h7M8.5 12.5h5"/></svg>Note</button><span class="marker-tools"><button id="viewer-marker" aria-pressed="false" title="Wet-erase marker: drag to draw a straight line"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg>Marker</button><button id="viewer-undo" hidden title="Undo the last line"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Undo</button><button id="viewer-wipe" hidden title="Wipe this map clean"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18"/><path d="M6 16l8-11 6 4-7 9z"/></svg>Wipe</button></span><label class="compare" title="Show another keepsake beside this one"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="7.5" height="14" rx="1"/><rect x="13.5" y="5" width="7.5" height="14" rx="1"/></svg>Compare <select id="viewer-compare" aria-label="Show beside it"></select></label><button aria-keyshortcuts="Escape" data-close class="close" title="Close (Esc)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Close<kbd class="key" aria-hidden="true">Esc</kbd></button></div></dialog>
+  <div id="viewer-tools" class="prop-tools" role="toolbar" aria-label="Close-up actions"><button aria-keyshortcuts="M" id="viewer-magnify" aria-pressed="false" title="Magnifying glass (M); scroll over it to change its strength"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg>Magnifier<kbd class="key" aria-hidden="true">M</kbd></button><button aria-keyshortcuts="R" id="viewer-rotate" title="Rotate a quarter turn (R)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 3.5v4.8h-4.8"/></svg>Rotate<kbd class="key" aria-hidden="true">R</kbd></button><button aria-keyshortcuts="F" id="viewer-flip" title="Turn over (F)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18" stroke-dasharray="2 2.5"/><path d="M9 7L3.5 17H9z"/><path d="M15 7l5.5 10H15z"/></svg>Flip<kbd class="key" aria-hidden="true">F</kbd></button><button id="viewer-move" title="Back to the table, carrying this prop; click to put it down"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>Move</button><button id="viewer-note-btn" aria-pressed="false" title="Pin a note to this keepsake"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v12l-4 4H5z"/><path d="M15 20v-4h4M8.5 9h7M8.5 12.5h5"/></svg>Note</button><span class="marker-tools"><button id="viewer-marker" aria-pressed="false" title="Wet-erase marker: drag to draw a straight line"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg>Marker</button><button id="viewer-undo" hidden title="Undo the last line"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Undo</button><button id="viewer-wipe" hidden title="Wipe this map clean"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18"/><path d="M6 16l8-11 6 4-7 9z"/></svg>Wipe</button></span><label class="compare" title="Show another keepsake beside this one"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="7.5" height="14" rx="1"/><rect x="13.5" y="5" width="7.5" height="14" rx="1"/></svg>Also show <select id="viewer-compare" aria-label="Show another keepsake in this view"></select><select id="viewer-compare2" aria-label="Show a third keepsake in this view" hidden></select></label><button aria-keyshortcuts="Escape" data-close class="close" title="Close (Esc)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Close<kbd class="key" aria-hidden="true">Esc</kbd></button></div></dialog>
 
 <dialog id="opened" aria-labelledby="opened-title"><div class="intro-body opened"><p class="chapter-no" id="opened-no"></p><p class="eyebrow" id="opened-eyebrow"></p><h2 id="opened-title"></h2><img id="opened-medallion" class="medallion-img" alt="The medallion: a raven crest" hidden><div class="liv-hand" id="opened-liv"></div><p id="opened-what"></p><p class="muted" id="opened-next"></p><button class="primary" id="opened-go">Begin the trail →</button></div></dialog>
 
