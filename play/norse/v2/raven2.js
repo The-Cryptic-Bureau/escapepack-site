@@ -402,89 +402,135 @@
     track('certificate_printed'); setTimeout(() => print(), 150);
   };
   $('open-feedback-end').onclick = () => openFeedback();
-  /* The cypher wheel: four rings, each set to one of 20 symbols (0-9, a blank and nine letters). Each ring has a ▲ (next)
-     and a ▼ (back) button; dragging up or scrolling also turns it forward. With the keyboard, type the character
-     (space is the blank; focus moves on), or use the arrow keys (↑ next, ↓ back). The four code windows show the
-     symbols; the four rune windows show the runes they make. The envelope with those runes is the one to open. */
-  const WS = G.WHEEL_SYMBOLS, RING = ['I', 'II', 'III', 'IV'];
-  let dialVals = [0, 0, 0, 0];
+  /* The cypher wheel, drawn like the printed one: four rings (I outside, IV inside) under an arm with a window
+     per ring on each side. Each ring carries the 20 symbols (0-9, a blank and nine letters) and, half a turn
+     round, the rune each one makes. The left windows show the code, the right windows show the runes.
+     Click a symbol to bring it to its window, drag a ring round, scroll over a ring, or use the keypad below;
+     with the keyboard, type the character (space is the blank) or use the arrow keys. The envelope with those
+     runes is the one to open. */
+  const WS = G.WHEEL_SYMBOLS, RING = ['I', 'II', 'III', 'IV'], STEP = 360 / WS.length;
+  const WX = 260, WY = 220, WOUT = 210, WBAND = 38, SVGNS = 'http://www.w3.org/2000/svg';
+  let dialVals = [0, 0, 0, 0], activeRing = 0, wheelSvg = null;
+  const ringRot = [0, 1, 2, 3].map(() => 270), ringBands = [], ringGroups = [];
+  const rotFor = k => 270 - STEP * k; // the angle that brings symbol k to the left window (9 o'clock)
   const symShow = ch => ch === ' ' ? '␣' : ch;
   const currentCode = () => dialVals.map(k => WS[k]).join('');
   const windowRunes = () => G.runesFor(dialVals.map(k => WS[k]));
+  const svgEl = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent?.append(e); return e; };
+  const wheelPoint = (r, deg) => [WX + r * Math.sin(deg * Math.PI / 180), WY - r * Math.cos(deg * Math.PI / 180)];
+  /* Drawn like the printed wheel: four stacked discs (I biggest), each showing an outer cream band with its
+     symbols (digits dark green, letters red) and an inner tan band with runes, all set radially; the tan
+     arm lies on top with a window per ring on each side. The rune in a sector belongs to the symbol half a turn on. */
+  const SYM_BAND = 23, INK = '#283B34', RED = '#9A2B22', CREAM = '#F2EBD9', TAN = '#E0D2B0', ARM = '#C8B084', EDGE = '#2F4A3F';
+  const rs = b => b.ro - SYM_BAND / 2, rr = b => b.ro - SYM_BAND - (WBAND - SYM_BAND) / 2;
   function buildDial() {
-    $('dial').setAttribute('aria-label', 'Code windows: four rings');
-    $('dial').replaceChildren(...dialVals.map((_, i) => {
-      const w = document.createElement('button'); w.type = 'button'; w.className = 'wheel';
-      w.setAttribute('role', 'spinbutton'); w.setAttribute('aria-label', `Ring ${RING[i]}`);
-      w.innerHTML = '<span class="prev" aria-hidden="true"></span><span class="cur"></span><span class="next" aria-hidden="true"></span>';
-      wireWheel(w, i);
-      const turnBtn = (d, label) => {
-        const b = document.createElement('button'); b.type = 'button'; b.className = 'turn'; b.tabIndex = -1;
-        b.setAttribute('aria-label', `Ring ${RING[i]}: ${label}`); b.innerHTML = '<svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 7 6 2l5 5"/></svg>';
-        b.addEventListener('click', () => { turnWheel(i, d); w.focus({ preventScroll: true }); }); return b;
-      };
-      const col = document.createElement('div'); col.className = 'wheel-col';
-      col.append(turnBtn(1, 'next'), w, turnBtn(-1, 'back')); return col;
-    }));
-    dialVals.forEach((_, i) => paintWheel(i));
-    buildKeypad(); setActiveRing(activeRing);
+    const dial = $('dial'); dial.setAttribute('aria-label', 'Cypher wheel: four rings'); dial.tabIndex = 0;
+    wheelSvg = svgEl('svg', { viewBox: '0 0 520 440', class: 'wheel-svg', role: 'img', 'aria-hidden': 'true' });
+    for (let i = 0; i < 4; i++) {
+      const ro = WOUT - WBAND * i;
+      ringBands[i] = { ro, ri: ro - WBAND, el: svgEl('circle', { cx: WX, cy: WY, r: ro, fill: CREAM, stroke: EDGE, 'stroke-width': 1.2 }, wheelSvg) };
+      svgEl('circle', { cx: WX, cy: WY, r: ro - SYM_BAND, fill: TAN, stroke: EDGE, 'stroke-width': .8 }, wheelSvg);
+      ringGroups[i] = svgEl('g', { class: 'ring-g' }, wheelSvg);
+    }
+    svgEl('circle', { cx: WX, cy: WY, r: ringBands[3].ri, fill: ARM, stroke: EDGE, 'stroke-width': 1.2 }, wheelSvg);
+    const mark = svgEl('circle', { cx: WX, cy: WY, r: ringBands[0].ro, fill: 'none', stroke: '#E0A26A', 'stroke-width': 3.5, 'pointer-events': 'none' }, wheelSvg); mark.setAttribute('class', 'ring-mark'); ringBands.mark = mark;
+    // The arm: a tan card with the eight windows cut out, symbols on the left, runes on the right.
+    const AH = 74, ax = WX - WOUT - 14, aw = 2 * (WOUT + 14); let d = '';
+    const windows = [];
+    ringBands.forEach(b => {
+      [[WX - rs(b), SYM_BAND + 3, Math.min(28, 2 * Math.PI * rs(b) / WS.length - 3)], [WX + rr(b), WBAND - SYM_BAND + 3, Math.min(28, 2 * Math.PI * rr(b) / WS.length - 3)]].forEach(([x, w, h]) => {
+        d += `M${x - w / 2} ${WY - h / 2}h${w}v${h}h${-w}Z`; windows.push([x - w / 2, WY - h / 2, w, h]);
+      });
+    });
+    const arm = svgEl('path', { 'fill-rule': 'evenodd', fill: ARM, stroke: EDGE, 'stroke-width': 1.5, 'pointer-events': 'none',
+      d: `M${ax + 18} ${WY - AH / 2}H${ax + aw - 18}Q${ax + aw} ${WY - AH / 2} ${ax + aw} ${WY - AH / 2 + 18}V${WY + AH / 2 - 18}Q${ax + aw} ${WY + AH / 2} ${ax + aw - 18} ${WY + AH / 2}H${ax + 18}Q${ax} ${WY + AH / 2} ${ax} ${WY + AH / 2 - 18}V${WY - AH / 2 + 18}Q${ax} ${WY - AH / 2} ${ax + 18} ${WY - AH / 2}Z${d}` }, wheelSvg);
+    windows.forEach(([x, y, w, h]) => svgEl('rect', { x, y, width: w, height: h, fill: 'none', stroke: EDGE, 'stroke-width': 1.2, 'pointer-events': 'none' }, wheelSvg));
+    [['1  SET THE CODE', WX - WOUT / 2 - 14], ['2  READ THE RUNES', WX + WOUT / 2 + 14]].forEach(([text, x]) => { const t = svgEl('text', { x, y: WY - AH / 2 + 15, 'text-anchor': 'middle', class: 'arm-label', 'pointer-events': 'none' }, wheelSvg); t.textContent = text; });
+    svgEl('circle', { cx: WX, cy: WY, r: 9, fill: '#D8B47A', stroke: EDGE, 'stroke-width': 1.2, 'pointer-events': 'none' }, wheelSvg);
+    svgEl('circle', { cx: WX, cy: WY, r: 2.5, fill: EDGE, 'pointer-events': 'none' }, wheelSvg);
+    dial.replaceChildren(wheelSvg); wireWheel(dial);
+    dialVals.forEach((k, i) => { ringRot[i] = rotFor(k); });
+    buildKeypad(); setActiveRing(activeRing); paintRunes();
+  }
+  // Redraw the symbols and runes of every ring at its current angle, set radially (tops toward the rim).
+  function drawWheel() {
+    ringBands.forEach((b, i) => {
+      const g = ringGroups[i], parts = [];
+      for (let k = 0; k < WS.length; k++) {
+        const a = k * STEP + ringRot[i], [x1, y1] = wheelPoint(b.ro, a - STEP / 2), [x2, y2] = wheelPoint(b.ri, a - STEP / 2), [sx, sy] = wheelPoint(rs(b), a), [rx, ry] = wheelPoint(rr(b), a);
+        const letter = /[A-Z]/.test(WS[k]);
+        const sym = svgEl('text', { x: sx, y: sy, transform: `rotate(${a} ${sx} ${sy})`, 'text-anchor': 'middle', 'dominant-baseline': 'central', class: letter ? 'ring-sym letter' : 'ring-sym' }); sym.textContent = symShow(WS[k]);
+        const rune = svgEl('text', { x: rx, y: ry, transform: `rotate(${a} ${rx} ${ry})`, 'text-anchor': 'middle', 'dominant-baseline': 'central', class: 'ring-rune' }); rune.textContent = G.WHEEL_RUNES[i][WS[(k + WS.length / 2) % WS.length]];
+        parts.push(svgEl('line', { x1, y1, x2, y2, class: 'ring-tick' }), sym, rune);
+      }
+      g.replaceChildren(...parts);
+    });
+    const act = ringBands[activeRing]; if (ringBands.mark && act) { ringBands.mark.setAttribute('r', act.ro - 1); }
   }
   /* Keypad: the quick way to set a ring. The lit ring takes the symbol pressed, then the next ring lights. */
-  let activeRing = 0;
   function setActiveRing(i) {
     activeRing = Math.max(0, Math.min(dialVals.length - 1, i));
-    dialWheels().forEach((w, k) => w.classList.toggle('active', k === activeRing));
-    $('keypad').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.sym === WS[dialVals[activeRing]]));
+    $('keypad').querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.sym === WS[dialVals[activeRing]]); b.setAttribute('aria-label', b.dataset.sym === ' ' ? `Ring ${RING[activeRing]}: blank` : `Ring ${RING[activeRing]}: ${b.dataset.sym}`); });
+    drawWheel();
   }
   function buildKeypad() {
     $('keypad').replaceChildren(...WS.map(sym => {
       const b = document.createElement('button'); b.type = 'button'; b.dataset.sym = sym; b.textContent = symShow(sym);
       b.className = /[A-Z]/.test(sym) ? 'alpha' : sym === ' ' ? 'blank-key' : '';
-      b.setAttribute('aria-label', sym === ' ' ? `Ring ${RING[activeRing]}: blank` : `Ring ${RING[activeRing]}: ${sym}`);
       b.addEventListener('click', () => { setDial(activeRing, sym); sound('tick'); clearWrongMessage(); setActiveRing(activeRing + 1); });
       return b;
     }));
   }
   function clearWrongMessage() { if ($('lock-message').className === 'error') { $('lock-message').textContent = ''; $('lock-message').className = ''; } }
-  function paintWheel(i, dir) {
-    const w = dialWheels()[i], n = WS.length, v = dialVals[i];
-    w.querySelector('.prev').textContent = symShow(WS[(v + n - 1) % n]); w.querySelector('.cur').textContent = symShow(WS[v]); w.querySelector('.next').textContent = symShow(WS[(v + 1) % n]);
-    w.classList.toggle('blank', WS[v] === ' ');
-    w.setAttribute('aria-valuenow', v); w.setAttribute('aria-valuemin', 0); w.setAttribute('aria-valuemax', n - 1); w.setAttribute('aria-valuetext', WS[v] === ' ' ? 'blank' : WS[v]);
-    if (dir) { w.style.setProperty('--dir', dir > 0 ? '10px' : '-10px'); w.classList.remove('spin'); void w.offsetWidth; w.classList.add('spin'); }
-    paintRunes();
-  }
   function paintRunes() {
     const runes = [...windowRunes()];
     $('rune-windows').replaceChildren(...runes.map(r => Object.assign(document.createElement('span'), { className: 'rune-window', textContent: r })));
     $('rune-windows').setAttribute('aria-label', `Rune windows: ${runes.join(' ')}`);
     $('combination').value = currentCode();
+    $('dial').setAttribute('aria-label', `Cypher wheel. Code ${[...currentCode()].map(c => c === ' ' ? 'blank' : c).join(' ')}. Runes ${runes.join(' ')}`);
   }
-  const dialWheels = () => [...$('dial').querySelectorAll('.wheel')];
-  function turnWheel(i, d) {
-    const n = WS.length; dialVals[i] = ((dialVals[i] + d) % n + n) % n; paintWheel(i, d); sound('tick'); setActiveRing(i);
-    clearWrongMessage();
+  // Bring ring i's symbol k round to its window (the short way), with a quick turn unless motion is reduced.
+  const tweens = [];
+  function goTo(i, k) {
+    dialVals[i] = ((k % WS.length) + WS.length) % WS.length;
+    const from = ringRot[i], to = rotFor(dialVals[i]), delta = ((to - from + 540) % 360) - 180; cancelAnimationFrame(tweens[i]);
+    const finish = () => { ringRot[i] = to; drawWheel(); };
+    if (reduceMotion() || Math.abs(delta) < 0.5) { finish(); paintRunes(); return; }
+    const t0 = performance.now(), dur = 160;
+    const step = now => { const p = Math.min(1, (now - t0) / dur); ringRot[i] = from + delta * (1 - (1 - p) * (1 - p)); drawWheel(); if (p < 1) tweens[i] = requestAnimationFrame(step); else finish(); };
+    tweens[i] = requestAnimationFrame(step); paintRunes();
   }
-  function setDial(i, ch) { const k = WS.indexOf(ch.toUpperCase()); if (k < 0) return false; const d = k === dialVals[i] ? 0 : 1; dialVals[i] = k; paintWheel(i, d); setActiveRing(i); return true; }
-  function wireWheel(w, i) {
+  function turnWheel(i, d) { goTo(i, dialVals[i] + d); sound('tick'); setActiveRing(i); clearWrongMessage(); }
+  function setDial(i, ch) { const k = WS.indexOf(ch.toUpperCase()); if (k < 0) return false; goTo(i, k); setActiveRing(i); return true; }
+  function wireWheel(dial) {
     let drag = null;
-    w.addEventListener('focus', () => setActiveRing(i));
-    w.addEventListener('pointerdown', e => { if (e.button !== 0 || w.disabled) return; setActiveRing(i); try { w.setPointerCapture(e.pointerId); } catch (_) { /* gone */ } drag = { last: e.clientY }; });
-    w.addEventListener('pointermove', e => {
-      if (!drag) return; const dy = e.clientY - drag.last;
-      if (Math.abs(dy) >= 14) { turnWheel(i, dy < 0 ? 1 : -1); drag.last = e.clientY; }
+    const where = e => { const p = wheelSvg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(wheelSvg.getScreenCTM().inverse()); return { a: Math.atan2(q.x - WX, -(q.y - WY)) * 180 / Math.PI, r: Math.hypot(q.x - WX, q.y - WY) }; };
+    const ringAt = r => ringBands.findIndex(b => r <= b.ro && r > b.ri);
+    dial.addEventListener('pointerdown', e => {
+      if (e.button !== 0) return; const { a, r } = where(e), i = ringAt(r); if (i < 0) return;
+      try { dial.setPointerCapture(e.pointerId); } catch (_) { /* gone */ }
+      cancelAnimationFrame(tweens[i]); setActiveRing(i); drag = { i, a0: a, r0: ringRot[i], moved: false };
     });
-    w.addEventListener('pointerup', () => { drag = null; });
-    w.addEventListener('pointercancel', () => { drag = null; });
-    w.addEventListener('click', e => e.preventDefault());
-    w.addEventListener('wheel', e => { e.preventDefault(); turnWheel(i, e.deltaY > 0 ? 1 : -1); }, { passive: false });
-    w.addEventListener('keydown', e => {
-      const wheels = dialWheels();
+    dial.addEventListener('pointermove', e => {
+      if (!drag) return; const { a } = where(e); let dl = a - drag.a0; dl = ((dl + 540) % 360) - 180;
+      if (Math.abs(dl) > 3) drag.moved = true;
+      if (drag.moved) { ringRot[drag.i] = drag.r0 + dl; drawWheel(); }
+    });
+    const endDrag = e => {
+      if (!drag) return; const { i, a0, r0, moved } = drag; drag = null;
+      // A drag settles on the nearest symbol; a plain click brings the symbol that was clicked to its window.
+      const k = moved ? Math.round((270 - ringRot[i]) / STEP) : Math.round((((a0 - r0) % 360) + 360) % 360 / STEP);
+      ringRot[i] = moved ? ringRot[i] : r0; goTo(i, k); sound('tick'); clearWrongMessage(); setActiveRing(i);
+    };
+    dial.addEventListener('pointerup', endDrag); dial.addEventListener('pointercancel', endDrag);
+    dial.addEventListener('wheel', e => { const i = ringAt(where(e).r); if (i < 0) return; e.preventDefault(); turnWheel(i, e.deltaY > 0 ? 1 : -1); }, { passive: false });
+    dial.addEventListener('keydown', e => {
+      const i = activeRing;
       if (e.key === 'ArrowUp') { e.preventDefault(); turnWheel(i, 1); }
       else if (e.key === 'ArrowDown') { e.preventDefault(); turnWheel(i, -1); }
-      else if (e.key === 'ArrowRight') { e.preventDefault(); wheels[i + 1]?.focus(); }
-      else if (e.key === 'ArrowLeft' || e.key === 'Backspace') { e.preventDefault(); wheels[i - 1]?.focus(); }
-      else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && setDial(i, e.key)) { e.preventDefault(); (wheels[i + 1] || document.querySelector('#box .envelope:not(.open)'))?.focus(); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); setActiveRing(i + 1); }
+      else if (e.key === 'ArrowLeft' || e.key === 'Backspace') { e.preventDefault(); setActiveRing(i - 1); }
+      else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && setDial(i, e.key)) { e.preventDefault(); if (i < 3) setActiveRing(i + 1); else document.querySelector('#box .envelope:not(.open)')?.focus(); }
     });
   }
   $('dial').addEventListener('paste', e => {
@@ -706,7 +752,7 @@
     if (chapter) showChapter(lock); else if (local) $('open-code').focus({ preventScroll: true });
   }
   // The code pop-up: the cypher wheel and the box of envelopes, opened from the big button.
-  $('open-code').onclick = () => { $('code-puzzle').textContent = `Puzzle ${state.stage + 1} of ${G.locks.length}`; $('code-dialog').showModal(); dialWheels()[activeRing]?.focus({ preventScroll: true }); doneTip('wheel'); };
+  $('open-code').onclick = () => { $('code-puzzle').textContent = `Puzzle ${state.stage + 1} of ${G.locks.length}`; $('code-dialog').showModal(); $('dial').focus({ preventScroll: true }); doneTip('wheel'); };
   // Each new prop flies from the pocket's place on the backpack to where it lies on the table.
   function flyIn(ids, from) {
     if (reduceMotion() || !from.width) return Promise.resolve();

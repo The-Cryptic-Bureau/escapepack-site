@@ -55,7 +55,7 @@
 .code-cta .cta-sub{font-size:12px;opacity:.8}
 .code-dialog{width:min(1060px,96vw);max-height:96vh;overflow:auto}
 .code-dialog .dialog-top{position:sticky;top:0;z-index:2;background:var(--panel)}
-.code-body{display:grid;grid-template-columns:minmax(320px,440px) minmax(0,1fr);gap:22px;padding:16px 22px 22px;align-items:start}
+.code-body{display:grid;grid-template-columns:minmax(340px,500px) minmax(0,1fr);gap:22px;padding:16px 22px 22px;align-items:start}
 .code-dialog .cypher{margin:0}
 .code-dialog .dial{gap:8px;padding:12px 10px}
 .code-dialog .wheel{width:60px;height:100px;font-size:32px}
@@ -92,3 +92,13 @@
 /* Hints with pictures */
 .hint .hint-pic{display:block;margin:8px 0 2px;border:1px solid var(--line-strong);border-radius:6px;overflow:hidden;background:#fff}
 .hint .hint-pic img{display:block;width:100%;height:auto}
+
+/* The wheel, drawn like the printed one */
+.wheel-dial{max-width:520px;margin:0 auto;touch-action:none;cursor:grab;border-radius:12px}
+.wheel-dial:focus-visible{outline:3px solid var(--copper-light);outline-offset:3px}
+.wheel-svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
+.ring-sym{font:800 17px Cinzel,Georgia,serif;fill:#283B34;pointer-events:none}
+.ring-sym.letter{fill:#9A2B22}
+.ring-rune{font-size:12px;fill:#283B34;font-family:"Segoe UI Historic","Noto Sans Runic","Noto Sans Symbols","Apple Symbols",serif;pointer-events:none}
+.ring-tick{stroke:#2F4A3F;stroke-width:.6;opacity:.55;pointer-events:none}
+.arm-label{font:700 11px "Segoe UI",system-ui,sans-serif;fill:#283B34;letter-spacing:.04em}
