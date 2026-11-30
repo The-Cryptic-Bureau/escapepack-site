@@ -409,62 +409,38 @@
      with the keyboard, type the character (space is the blank) or use the arrow keys. The envelope with those
      runes is the one to open. */
   const WS = G.WHEEL_SYMBOLS, RING = ['I', 'II', 'III', 'IV'], STEP = 360 / WS.length;
-  const WX = 260, WY = 220, WOUT = 210, WBAND = 38, SVGNS = 'http://www.w3.org/2000/svg';
+  const WX = 210, WY = 210, WOUT = 198.4, WBAND = 39.7, SVGNS = 'http://www.w3.org/2000/svg';
   let dialVals = [0, 0, 0, 0], activeRing = 0, wheelSvg = null;
-  const ringRot = [0, 1, 2, 3].map(() => 270), ringBands = [], ringGroups = [];
+  const ringRot = [0, 1, 2, 3].map(() => 270), ringBands = [], ringImgs = [];
   const rotFor = k => 270 - STEP * k; // the angle that brings symbol k to the left window (9 o'clock)
   const symShow = ch => ch === ' ' ? '␣' : ch;
   const currentCode = () => dialVals.map(k => WS[k]).join('');
   const windowRunes = () => G.runesFor(dialVals.map(k => WS[k]));
   const svgEl = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent?.append(e); return e; };
   const wheelPoint = (r, deg) => [WX + r * Math.sin(deg * Math.PI / 180), WY - r * Math.cos(deg * Math.PI / 180)];
-  /* Drawn like the printed wheel: four stacked discs (I biggest), each showing an outer cream band with its
-     symbols (digits dark green, letters red) and an inner tan band with runes, all set radially; the tan
-     arm lies on top with a window per ring on each side. The rune in a sector belongs to the symbol half a turn on. */
-  const SYM_BAND = 23, INK = '#283B34', RED = '#9A2B22', CREAM = '#F2EBD9', TAN = '#E0D2B0', ARM = '#C8B084', EDGE = '#2F4A3F';
-  const rs = b => b.ro - SYM_BAND / 2, rr = b => b.ro - SYM_BAND - (WBAND - SYM_BAND) / 2;
+  /* The wheel is the printed one: the four discs and the arm are images rendered straight from the print PDF
+     (Print/_pdf_source/Cypher_Wheel_And_Table_140mm_Print.pdf), so symbols, runes and windows are identical.
+     Each disc turns; the arm lies on top with its eight windows cut out. Symbol k sits at k*18 degrees + rotation. */
+  const EDGE = '#2F4A3F', ARM_IMG = { x: -206.9, y: -48.2, w: 413.8, h: 96.4 };
   function buildDial() {
     const dial = $('dial'); dial.setAttribute('aria-label', 'Cypher wheel: four rings'); dial.tabIndex = 0;
-    wheelSvg = svgEl('svg', { viewBox: '0 0 520 440', class: 'wheel-svg', role: 'img', 'aria-hidden': 'true' });
+    wheelSvg = svgEl('svg', { viewBox: '0 0 420 420', class: 'wheel-svg', role: 'img', 'aria-hidden': 'true' });
     for (let i = 0; i < 4; i++) {
       const ro = WOUT - WBAND * i;
-      ringBands[i] = { ro, ri: ro - WBAND, el: svgEl('circle', { cx: WX, cy: WY, r: ro, fill: CREAM, stroke: EDGE, 'stroke-width': 1.2 }, wheelSvg) };
-      svgEl('circle', { cx: WX, cy: WY, r: ro - SYM_BAND, fill: TAN, stroke: EDGE, 'stroke-width': .8 }, wheelSvg);
-      ringGroups[i] = svgEl('g', { class: 'ring-g' }, wheelSvg);
+      ringBands[i] = { ro, ri: ro - WBAND };
+      ringImgs[i] = svgEl('image', { href: `./assets/wheel-ring${i + 1}.webp`, x: WX - ro - 1, y: WY - ro - 1, width: 2 * ro + 2, height: 2 * ro + 2, 'pointer-events': 'none' }, wheelSvg);
     }
-    svgEl('circle', { cx: WX, cy: WY, r: ringBands[3].ri, fill: ARM, stroke: EDGE, 'stroke-width': 1.2 }, wheelSvg);
-    const mark = svgEl('circle', { cx: WX, cy: WY, r: ringBands[0].ro, fill: 'none', stroke: '#E0A26A', 'stroke-width': 3.5, 'pointer-events': 'none' }, wheelSvg); mark.setAttribute('class', 'ring-mark'); ringBands.mark = mark;
-    // The arm: a tan card with the eight windows cut out, symbols on the left, runes on the right.
-    const AH = 74, ax = WX - WOUT - 14, aw = 2 * (WOUT + 14); let d = '';
-    const windows = [];
-    ringBands.forEach(b => {
-      [[WX - rs(b), SYM_BAND + 3, Math.min(28, 2 * Math.PI * rs(b) / WS.length - 3)], [WX + rr(b), WBAND - SYM_BAND + 3, Math.min(28, 2 * Math.PI * rr(b) / WS.length - 3)]].forEach(([x, w, h]) => {
-        d += `M${x - w / 2} ${WY - h / 2}h${w}v${h}h${-w}Z`; windows.push([x - w / 2, WY - h / 2, w, h]);
-      });
-    });
-    const arm = svgEl('path', { 'fill-rule': 'evenodd', fill: ARM, stroke: EDGE, 'stroke-width': 1.5, 'pointer-events': 'none',
-      d: `M${ax + 18} ${WY - AH / 2}H${ax + aw - 18}Q${ax + aw} ${WY - AH / 2} ${ax + aw} ${WY - AH / 2 + 18}V${WY + AH / 2 - 18}Q${ax + aw} ${WY + AH / 2} ${ax + aw - 18} ${WY + AH / 2}H${ax + 18}Q${ax} ${WY + AH / 2} ${ax} ${WY + AH / 2 - 18}V${WY - AH / 2 + 18}Q${ax} ${WY - AH / 2} ${ax + 18} ${WY - AH / 2}Z${d}` }, wheelSvg);
-    windows.forEach(([x, y, w, h]) => svgEl('rect', { x, y, width: w, height: h, fill: 'none', stroke: EDGE, 'stroke-width': 1.2, 'pointer-events': 'none' }, wheelSvg));
-    [['1  SET THE CODE', WX - WOUT / 2 - 14], ['2  READ THE RUNES', WX + WOUT / 2 + 14]].forEach(([text, x]) => { const t = svgEl('text', { x, y: WY - AH / 2 + 15, 'text-anchor': 'middle', class: 'arm-label', 'pointer-events': 'none' }, wheelSvg); t.textContent = text; });
-    svgEl('circle', { cx: WX, cy: WY, r: 9, fill: '#D8B47A', stroke: EDGE, 'stroke-width': 1.2, 'pointer-events': 'none' }, wheelSvg);
-    svgEl('circle', { cx: WX, cy: WY, r: 2.5, fill: EDGE, 'pointer-events': 'none' }, wheelSvg);
+    const mark = svgEl('circle', { cx: WX, cy: WY, r: ringBands[0].ro, fill: 'none', stroke: '#E0A26A', 'stroke-width': 3, 'pointer-events': 'none' }, wheelSvg); mark.setAttribute('class', 'ring-mark'); ringBands.mark = mark;
+    svgEl('image', { href: './assets/wheel-arm.webp', x: WX + ARM_IMG.x, y: WY + ARM_IMG.y, width: ARM_IMG.w, height: ARM_IMG.h, 'pointer-events': 'none' }, wheelSvg);
+    svgEl('circle', { cx: WX, cy: WY, r: 7, fill: '#D8B47A', stroke: EDGE, 'stroke-width': 1, 'pointer-events': 'none' }, wheelSvg);
+    svgEl('circle', { cx: WX, cy: WY, r: 2, fill: EDGE, 'pointer-events': 'none' }, wheelSvg);
     dial.replaceChildren(wheelSvg); wireWheel(dial);
     dialVals.forEach((k, i) => { ringRot[i] = rotFor(k); });
     buildKeypad(); setActiveRing(activeRing); paintRunes();
   }
-  // Redraw the symbols and runes of every ring at its current angle, set radially (tops toward the rim).
+  // Turn every disc image to its current angle and move the orange mark to the lit ring.
   function drawWheel() {
-    ringBands.forEach((b, i) => {
-      const g = ringGroups[i], parts = [];
-      for (let k = 0; k < WS.length; k++) {
-        const a = k * STEP + ringRot[i], [x1, y1] = wheelPoint(b.ro, a - STEP / 2), [x2, y2] = wheelPoint(b.ri, a - STEP / 2), [sx, sy] = wheelPoint(rs(b), a), [rx, ry] = wheelPoint(rr(b), a);
-        const letter = /[A-Z]/.test(WS[k]);
-        const sym = svgEl('text', { x: sx, y: sy, transform: `rotate(${a} ${sx} ${sy})`, 'text-anchor': 'middle', 'dominant-baseline': 'central', class: letter ? 'ring-sym letter' : 'ring-sym' }); sym.textContent = symShow(WS[k]);
-        const rune = svgEl('text', { x: rx, y: ry, transform: `rotate(${a} ${rx} ${ry})`, 'text-anchor': 'middle', 'dominant-baseline': 'central', class: 'ring-rune' }); rune.textContent = G.WHEEL_RUNES[i][WS[(k + WS.length / 2) % WS.length]];
-        parts.push(svgEl('line', { x1, y1, x2, y2, class: 'ring-tick' }), sym, rune);
-      }
-      g.replaceChildren(...parts);
-    });
+    ringImgs.forEach((im, i) => im.setAttribute('transform', `rotate(${ringRot[i] - 270} ${WX} ${WY})`));
     const act = ringBands[activeRing]; if (ringBands.mark && act) { ringBands.mark.setAttribute('r', act.ro - 1); }
   }
   /* Keypad: the quick way to set a ring. The lit ring takes the symbol pressed, then the next ring lights. */
@@ -523,7 +499,15 @@
       ringRot[i] = moved ? ringRot[i] : r0; goTo(i, k); sound('tick'); clearWrongMessage(); setActiveRing(i);
     };
     dial.addEventListener('pointerup', endDrag); dial.addEventListener('pointercancel', endDrag);
-    dial.addEventListener('wheel', e => { const i = ringAt(where(e).r); if (i < 0) return; e.preventDefault(); turnWheel(i, e.deltaY > 0 ? 1 : -1); }, { passive: false });
+    // Scrolling adds up: one symbol per notch of a mouse wheel (about 100) or per 90 pixels of trackpad swipe,
+    // and the total resets after a short pause. Line and page scroll modes count as a full notch each.
+    let scrolled = 0, scrollRing = -1, scrollTimer = 0; const NOTCH = 120;
+    dial.addEventListener('wheel', e => {
+      const i = ringAt(where(e).r); if (i < 0) return; e.preventDefault();
+      if (i !== scrollRing) { scrolled = 0; scrollRing = i; }
+      scrolled += e.deltaMode === 0 ? e.deltaY : Math.sign(e.deltaY) * NOTCH; clearTimeout(scrollTimer); scrollTimer = setTimeout(() => { scrolled = 0; }, 250);
+      if (Math.abs(scrolled) >= NOTCH * 0.75) { turnWheel(i, Math.sign(scrolled)); scrolled = 0; }
+    }, { passive: false });
     dial.addEventListener('keydown', e => {
       const i = activeRing;
       if (e.key === 'ArrowUp') { e.preventDefault(); turnWheel(i, 1); }

@@ -14,6 +14,7 @@ assetPaths.add('../Fonts/Cinzel/Cinzel-VariableFont_wght.ttf');
 assetPaths.add('./assets/Caveat-Medium.woff2'); // Liv's handwriting font (SIL OFL); its licence is shipped with it
 assetPaths.add('./assets/Caveat-OFL.txt');
 assetPaths.add('./assets/Raven_Postmark.png'); // the opening letter's postmark
+for (const w of ['ring1', 'ring2', 'ring3', 'ring4', 'arm']) assetPaths.add(`./assets/wheel-${w}.webp`); // the cypher wheel, rendered from the print PDF
 const names = new Map();
 for (const asset of assetPaths) {
   const name = path.basename(asset);

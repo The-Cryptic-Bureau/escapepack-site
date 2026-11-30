@@ -79,15 +79,16 @@
         <ol class="cypher-steps"><li><b>1 SET THE CODE</b></li></ol>
         <div class="wheel-dial" id="dial" role="group" aria-label="Cypher wheel"></div>
         <div class="keypad" id="keypad" role="group" aria-label="Symbols for the lit ring"></div>
-        <p class="cypher-blank">Each ring holds the digits 0 to 9, a blank and the letters A B D E K L M O S. Click a symbol on a ring, drag a ring round, or use the keypad for the lit ring. Three digits? Leave ring I blank (␣), not zero.</p>
+        <p class="cypher-blank">Rings hold 0–9, a blank and the letters A B D E K L M O S. Click a symbol on a ring, drag a ring round, or use the keypad. Three digits? Leave ring I blank (␣).</p>
         <ol class="cypher-steps" start="2"><li><b>2 READ THE RUNES</b></li></ol>
         <div class="rune-windows" id="rune-windows" role="group"></div>
         <p class="cypher-step3"><b>3</b> Open the envelope with these runes.</p>
       </div><input id="combination" class="sr-only" tabindex="-1" aria-hidden="true" autocomplete="off">
       <p id="lock-message" role="status"></p><div id="attempts" class="attempts"></div>
     </div>
-    <div class="pack-art"><p class="sr-only" id="box-title"></p><div id="box" class="box" role="group" aria-labelledby="box-title"></div><p class="box-note">Thirteen envelopes lie loose in the box. Each is marked with four runes.</p></div>
-  </div></dialog>
+</div>
+    <div class="pack-art code-box"><p class="sr-only" id="box-title"></p><div id="box" class="box" role="group" aria-labelledby="box-title"></div><p class="box-note">Your envelopes: open the one marked with the same four runes.</p>
+</dialog>
 
 <dialog id="viewer" aria-labelledby="viewer-title"><h2 id="viewer-title" class="sr-only"></h2><div id="viewer-scroll"><div id="viewer-art"></div><div id="viewer-ws" class="viewer-ws" hidden></div></div><p id="ws-help" class="ws-help" role="status" hidden></p>
   <div id="viewer-note" class="viewer-note" hidden><label for="viewer-note-text">Your note on <span id="viewer-note-name"></span></label><textarea id="viewer-note-text" maxlength="1000" placeholder="What did you notice?"></textarea><span class="muted" id="viewer-note-shared"></span></div>
