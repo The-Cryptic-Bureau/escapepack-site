@@ -37,7 +37,7 @@ the two catalogue files; preserve them when renaming techniques.
 - Action, material and output tags are editorial starting points derived from
   technique names, categories and materials. They need refinement through use.
 - Twelve diagrams demonstrate generic examples. They are not print masters.
-- 215 entries across 13 categories: 54 specific briefs and 161 family checklists.
+- 228 entries across 13 categories: 67 specific briefs and 161 family checklists.
   Coverage is a breadth/depth inventory, not a completeness or playtest claim.
 - Selected primary sources were reviewed on 2026-09-28: Puzzled Pint authoring,
   Nicholson's Ask Why, Audacity's Reverse/Change Tempo, Mathigon/Polypad Tangram,
