@@ -1,0 +1,72 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Animated solution - Canadarm card</title>
+<style>
+:root{--bg:#0a1020;--panel:#121b34;--ink:#e8eefc;--acc:#6fb3ff;--acc2:#ffd166;--line:#273658;--cm:#8795bd;--good:#6be39a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif;min-height:100vh}
+.wrap{max-width:960px;margin:0 auto;padding:12px}
+.bar{background:var(--acc);color:#fff;padding:8px 14px;border-radius:10px 10px 0 0;display:flex;justify-content:space-between;font-size:14px;font-family:Arial,sans-serif}
+.win{border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;padding:14px;background:var(--panel)}
+h1{font-size:21px;margin:0 0 4px;color:var(--acc)} .cm{color:var(--cm);font-size:13px;margin:0 0 10px;font-family:Arial,sans-serif}
+.stage{margin:6px 0}
+.story{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--bg);min-height:104px;font-size:16px;line-height:1.55}
+.story .st{color:var(--cm);font-size:12px;margin-bottom:3px;font-family:Arial,sans-serif}
+.story b.g,b.g{color:var(--good)} .story b.y,b.y{color:var(--acc)} .story b.r,b.r{color:#d33}
+.ctrl{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center;font-family:Arial,sans-serif}
+button{font:inherit;font-size:14px;padding:9px 14px;border-radius:8px;border:1px solid var(--acc);background:transparent;color:var(--acc);cursor:pointer}
+button.main{background:var(--acc);color:#fff;font-weight:bold}
+button:disabled{opacity:.3;cursor:default}
+.dots{display:flex;gap:4px;flex:1;justify-content:center;flex-wrap:wrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--line)} .dot.on{background:var(--acc)} .dot.cur{background:var(--ink);transform:scale(1.4)}
+.codeRow{display:flex;gap:10px;justify-content:center;margin-top:12px;align-items:center}
+.codeRow .lab{color:var(--cm);font-size:13px;font-family:Arial,sans-serif}
+.ab{width:46px;height:56px;border:2px solid var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:bold;color:var(--acc);background:var(--bg)}
+.ab.on{border-color:var(--acc);animation:pop .6s}
+@keyframes pop{0%{transform:scale(.3)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+.pop{animation:pop .5s}
+.arm{display:block;margin:auto;max-width:100%;height:auto;background:#0d1530;border-radius:12px}.ang{display:flex;gap:18px;justify-content:center;margin-top:8px;font-size:15px;font-family:'Courier New',monospace}.ang b{color:var(--acc2)}
+</style></head><body><div class="wrap">
+<div class="bar"><span>Sky Observations · walkthrough</span><span id="cnt"></span></div>
+<div class="win">
+<h1>Canadarm observations: replay the moves</h1>
+<p class="cm">// Press Next (or →). The highlighted joint is the one that moves.</p>
+<div class="stage" id="stage"></div>
+<div class="story"><div class="st" id="st"></div><div id="sx"></div></div>
+<div class="codeRow"><span class="lab">CODE :</span><span id="arow" style="display:flex;gap:10px"></span></div>
+<div class="ctrl"><button id="bp">← Précédent</button><div class="dots" id="dots"></div><button id="bs">Fin ⏭</button><button class="main" id="bn">Suivant →</button></div>
+</div></div>
+<script>
+const D={"CODE": "", "steps": [{"title": "Start position", "pose": 0, "hl": "", "text": "The card shows the start: <b class='y'>A</b> (the first segment) points <b>up</b>, <b>B</b> points to the <b>right</b>, and <b>C</b> hangs free at the tip. Every move that follows is a <b>turn relative to where the joint is now</b>.", "reveal": 0}, {"title": "First try", "pose": 1, "hl": "A", "text": "« A little turn to the right » on joint A, and the sketch says <b class='y'>60°</b>. A turns <b>clockwise 60°</b>: from 90° to <b class='g'>30°</b>. B and C are carried along.", "reveal": 0}, {"title": "Second try, move 1", "pose": 2, "hl": "A", "text": "« I brought A back halfway through that last turn. » The last turn was 60°, so A goes <b>back 30°</b> (counter-clockwise): A is now at <b class='g'>60°</b>.", "reveal": 0}, {"title": "Second try, move 2", "pose": 3, "hl": "B", "text": "Then B turns <b>counter-clockwise 60°</b> (the sketch shows 60° on B). B goes from −90° to <b class='g'>−30°</b> relative to A.", "reveal": 0}, {"title": "Last try, move 1", "pose": 4, "hl": "A", "text": "« A made a quarter-turn to the left. » A turns <b>counter-clockwise 90°</b>: from 60° to <b class='g'>150°</b>. B follows A.", "reveal": 0}, {"title": "Last try, move 2", "pose": 5, "hl": "B", "text": "« B went back to the right, half as far as its previous turn. » B's previous turn was 60°, so B turns <b>clockwise 30°</b>: from −30° to <b class='g'>−60°</b>.", "reveal": 0}, {"title": "Final position", "pose": 5, "hl": "", "text": "Final angles: <b class='g'>A = 150°</b>, <b class='g'>B = −60°</b> relative to A (that is 90° absolute: B points straight up). This is the pose to copy on the board. <i>The card itself assigns no code yet, so this page stops at the pose.</i>", "reveal": 0}], "poses": [[90, -90], [30, -90], [60, -90], [60, -30], [150, -30], [150, -60]], "ui": ["← Back", "Next →", "End ⏭", "step", "CODE:"]};const $=id=>document.getElementById(id);
+$('arow').innerHTML=[...D.CODE].map((_,i)=>`<div class="ab" id="d${i}"></div>`).join('');
+$('dots').innerHTML=D.steps.map((_,i)=>`<div class="dot" id="p${i}"></div>`).join('');
+let cur=0;
+const UI=D.ui||['← Précédent','Suivant →','Fin ⏭','étape','CODE :'];$('bp').textContent=UI[0];$('bn').textContent=UI[1];$('bs').textContent=UI[2];document.querySelector('.codeRow .lab').textContent=UI[4];if(!D.CODE)document.querySelector('.codeRow').style.display='none';
+
+$('stage').innerHTML=`<svg class="arm" id="arm" viewBox="0 0 400 300" width="560"></svg><div class="ang"><span>A = <b id="ta">90</b>°</span><span>B (relative) = <b id="tb">−90</b>°</span></div>`;
+const U=a=>[Math.cos(a*Math.PI/180),-Math.sin(a*Math.PI/180)];
+const BASE=[110,230],LA=110,LB=100,LC=35;let shown=null,raf=0;
+function draw(a,b,hl){const e=[BASE[0]+LA*U(a)[0],BASE[1]+LA*U(a)[1]];const bb=a+b;const w=[e[0]+LB*U(bb)[0],e[1]+LB*U(bb)[1]];const t=[w[0]+LC*U(230)[0],w[1]+LC*U(230)[1]];
+ const seg=(p,q,c,wd)=>`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="${c}" stroke-width="${wd}" stroke-linecap="round"/>`;
+ const ca=hl==='A'?'#ffd166':'#8fb8ff',cb=hl==='B'?'#ffd166':'#8fb8ff';
+ $('arm').innerHTML=`<rect x="${BASE[0]-28}" y="${BASE[1]+4}" width="56" height="14" fill="#3a4a7a" rx="3"/>`+seg(BASE,e,ca,12)+seg(e,w,cb,12)+seg(w,t,'#c9d6ff',7)+
+ [BASE,e,w].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="9" fill="#0d1530" stroke="#fff" stroke-width="3"/>`).join('')+`<circle cx="${t[0]}" cy="${t[1]}" r="8" fill="#fff" stroke="#fff"/>`+
+ `<text x="${(BASE[0]+e[0])/2-22}" y="${(BASE[1]+e[1])/2}" fill="${ca}" font-size="18" font-weight="bold" font-family="Arial">A</text><text x="${(e[0]+w[0])/2}" y="${(e[1]+w[1])/2-14}" fill="${cb}" font-size="18" font-weight="bold" font-family="Arial">B</text><text x="${t[0]+10}" y="${t[1]+6}" fill="#c9d6ff" font-size="16" font-family="Arial">C</text>`;
+ $('ta').textContent=Math.round(a);$('tb').textContent=Math.round(b)}
+function render(s){const to=D.poses[s.pose];const from=shown||to;cancelAnimationFrame(raf);const t0=performance.now();
+ const step=t=>{const k=Math.min(1,(t-t0)/900),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;draw(from[0]+(to[0]-from[0])*e,from[1]+(to[1]-from[1])*e,s.hl);if(k<1)raf=requestAnimationFrame(step);else shown=to};raf=requestAnimationFrame(step)}
+
+function go(n){
+  cur=Math.max(0,Math.min(D.steps.length-1,n));const s=D.steps[cur];
+  let rev=0;for(let i=0;i<=cur;i++)rev=Math.max(rev,D.steps[i].reveal||0);
+  [...D.CODE].forEach((d,i)=>{const a=$('d'+i);const on=i<rev;if(on&&!a.classList.contains('on')){a.textContent=d;a.className='ab on'}else if(!on){a.textContent='';a.className='ab'}});
+  render(s,cur);
+  $('st').textContent=s.title;$('sx').innerHTML=s.text;
+  D.steps.forEach((_,i)=>$('p'+i).className='dot'+(i<cur?' on':i===cur?' cur':''));
+  $('cnt').textContent=`${UI[3]} ${cur+1}/${D.steps.length}`;
+  $('bp').disabled=cur===0;$('bn').disabled=$('bs').disabled=cur===D.steps.length-1;
+}
+$('bn').onclick=()=>go(cur+1);$('bp').onclick=()=>go(cur-1);$('bs').onclick=()=>go(D.steps.length-1);
+document.onkeydown=e=>{if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();go(cur+1)}if(e.key==='ArrowLeft')go(cur-1)};
+go(0);
+</script></body></html>

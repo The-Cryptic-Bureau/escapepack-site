@@ -1,0 +1,77 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solution animée - Énigme 02</title>
+<style>
+:root{--bg:#0e1a12;--panel:#14261a;--ink:#d8f5de;--g:#7CFC9a;--y:#ffd86b;--cm:#6f9a78;--line:#2a4a33}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Courier New",monospace;min-height:100vh}
+.wrap{max-width:960px;margin:0 auto;padding:12px}
+.bar{background:#000;color:var(--g);padding:8px 14px;border-radius:8px 8px 0 0;display:flex;justify-content:space-between;font-size:14px}
+.win{border:1px solid var(--line);border-top:0;border-radius:0 0 8px 8px;padding:14px;background:var(--panel)}
+h1{font-size:20px;margin:0 0 4px;color:var(--g)} .cm{color:var(--cm);font-size:13px}
+.top{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.code{flex:1 1 300px;background:#000;border:1px solid var(--line);border-radius:8px;padding:10px 14px;min-height:150px;font-size:15px;line-height:1.5;white-space:pre}
+.code .ln{display:block;border-radius:3px;padding:0 4px}
+.code .ln.hl{background:#2e4a1f}
+.code .none{color:var(--cm);white-space:normal}
+.board{flex:0 0 auto;display:grid;gap:2px;--c:min(5.2vw,40px);grid-template-columns:22px repeat(15,var(--c));padding:6px;background:#000;border-radius:8px}
+.board div{text-align:center;font-size:11px;color:var(--cm)}
+.board .ry{line-height:var(--c)}
+.cell{height:var(--c);background:#0f1f15;border:1px solid var(--line);border-radius:3px;transition:.25s}
+.cell.on{background:#2f8a4a;border-color:#2f8a4a}
+.cell.new{background:var(--y);border-color:var(--y);box-shadow:0 0 12px var(--y);animation:pop .5s}
+.cell.dg{outline:2px solid var(--g);outline-offset:-1px}
+@keyframes pop{0%{transform:scale(.3)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+.story{margin-top:12px;border:1px solid var(--line);border-radius:8px;padding:10px 14px;background:#0f1f15;min-height:110px;font-size:15px;line-height:1.6}
+.story .st{color:var(--cm);font-size:12px;margin-bottom:3px}
+.story b.g{color:var(--g)} .story b.y{color:var(--y)} .story code{color:var(--y)}
+.ctrl{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center}
+button{font:inherit;font-size:14px;padding:9px 14px;border-radius:8px;border:1px solid var(--g);background:transparent;color:var(--g);cursor:pointer}
+button.main{background:var(--g);color:#04210d;font-weight:bold}
+button:disabled{opacity:.3;cursor:default}
+.dots{display:flex;gap:4px;flex:1;justify-content:center;flex-wrap:wrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--line)} .dot.on{background:var(--g)} .dot.cur{background:#fff;transform:scale(1.4)}
+.row{display:flex;gap:10px;justify-content:center;margin-top:10px}
+.ab{width:48px;height:58px;border:2px solid var(--line);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:bold;color:var(--g);background:#0f1f15}
+.ab.on{border-color:var(--g);animation:pop .6s}
+</style></head><body><div class="wrap">
+<div class="bar"><span>solution_02.py</span><span id="cnt"></span></div>
+<div class="win">
+<h1>Énigme 02 : colorier avec du code</h1>
+<p class="cm">// Appuie sur Suivant (ou →). Jaune = cases coloriées par ce script.</p>
+<div class="top"><div class="code" id="code"></div><div class="board" id="board"></div></div>
+<div class="story"><div class="st" id="st"></div><div id="sx"></div></div>
+<div class="row" id="arow"></div>
+<div class="ctrl"><button id="bp">← Précédent</button><div class="dots" id="dots"></div><button id="bs">Tout colorier ⏭</button><button class="main" id="bn">Suivant →</button></div>
+</div></div>
+<script>
+const D={"CODE": "5283", "W": 15, "H": 5, "steps": [{"kind": "intro", "title": "Le principe", "paints": [], "text": "Une grille vide de 15 colonnes × 5 lignes, et 18 petits scripts. Chaque <b class='y'>paint(x, y)</b> colorie la case de la <b>colonne x</b> et de la <b>ligne y</b>. On exécute les scripts un par un. Une boucle <b class='y'>for</b> répète le <code>paint</code> : le script colorie donc une petite série de cases."}, {"kind": "legend", "title": "Lire range(a, b)", "paints": [], "text": "<b class='y'>range(5, 8)</b> donne <b class='g'>5, 6, 7</b> : on commence à 5, on s'arrête <b>avant</b> 8. <b class='y'>range(2, 5, 2)</b> donne <b class='g'>2, 4</b> : de 2 en 2, avant 5. C'est le piège principal : la valeur de fin n'est jamais coloriée."}, {"kind": "script", "n": 0, "script": "y = 1\nfor x in range(1, 4):\n    paint(x, y)", "title": "Script 1 sur 18", "paints": [[1, 1], [2, 1], [3, 1]], "text": "<b class='y'>y</b> = 1<br><b class='y'>x</b> prend les valeurs <b class='g'>1, 2, 3</b> <span class='cm'>(range(1, 4) : jusqu'à 3 compris)</span><br>Cases coloriées : <b class='g'>(1, 1), (2, 1), (3, 1)</b>"}, {"kind": "script", "n": 1, "script": "x = 5 + 2\npaint(x, 2)", "title": "Script 2 sur 18", "paints": [[7, 2]], "text": "<b class='y'>x</b> = 5 + 2 = <b class='g'>7</b><br>Cases coloriées : <b class='g'>(7, 2)</b>"}, {"kind": "script", "n": 2, "script": "y = 2 + 3\nfor x in range(5, 8):\n    paint(x, y)", "title": "Script 3 sur 18", "paints": [[5, 5], [6, 5], [7, 5]], "text": "<b class='y'>y</b> = 2 + 3 = <b class='g'>5</b><br><b class='y'>x</b> prend les valeurs <b class='g'>5, 6, 7</b> <span class='cm'>(range(5, 8) : jusqu'à 7 compris)</span><br>Cases coloriées : <b class='g'>(5, 5), (6, 5), (7, 5)</b>"}, {"kind": "script", "n": 3, "script": "for y in range(2, 5, 2):\n    paint(15, y)", "title": "Script 4 sur 18", "paints": [[15, 2], [15, 4]], "text": "<b class='y'>y</b> prend les valeurs <b class='g'>2, 4</b> <span class='cm'>(range(2, 5, 2) : jusqu'à 4 compris, de 2 en 2)</span><br>Cases coloriées : <b class='g'>(15, 2), (15, 4)</b>"}, {"kind": "script", "n": 4, "script": "a = 3*3\nfor x in range(a, a+3):\n    paint(x, 1)", "title": "Script 5 sur 18", "paints": [[9, 1], [10, 1], [11, 1]], "text": "<b class='y'>a</b> = 3*3 = <b class='g'>9</b><br><b class='y'>x</b> prend les valeurs <b class='g'>9, 10, 11</b> <span class='cm'>(range(a, a+3) : jusqu'à 11 compris)</span><br>Cases coloriées : <b class='g'>(9, 1), (10, 1), (11, 1)</b>"}, {"kind": "script", "n": 5, "script": "y = 6 - 3\nfor x in range(5, 8):\n    paint(x, y)", "title": "Script 6 sur 18", "paints": [[5, 3], [6, 3], [7, 3]], "text": "<b class='y'>y</b> = 6 - 3 = <b class='g'>3</b><br><b class='y'>x</b> prend les valeurs <b class='g'>5, 6, 7</b> <span class='cm'>(range(5, 8) : jusqu'à 7 compris)</span><br>Cases coloriées : <b class='g'>(5, 3), (6, 3), (7, 3)</b>"}, {"kind": "script", "n": 6, "script": "paint(1, 2)", "title": "Script 7 sur 18", "paints": [[1, 2]], "text": "Cases coloriées : <b class='g'>(1, 2)</b>"}, {"kind": "script", "n": 7, "script": "y = 5\nfor x in range(9, 12):\n    paint(x, y)", "title": "Script 8 sur 18", "paints": [[9, 5], [10, 5], [11, 5]], "text": "<b class='y'>y</b> = 5<br><b class='y'>x</b> prend les valeurs <b class='g'>9, 10, 11</b> <span class='cm'>(range(9, 12) : jusqu'à 11 compris)</span><br>Cases coloriées : <b class='g'>(9, 5), (10, 5), (11, 5)</b>"}, {"kind": "script", "n": 8, "script": "y = 1 + 2\nfor x in range(1, 4):\n    paint(x, y)", "title": "Script 9 sur 18", "paints": [[1, 3], [2, 3], [3, 3]], "text": "<b class='y'>y</b> = 1 + 2 = <b class='g'>3</b><br><b class='y'>x</b> prend les valeurs <b class='g'>1, 2, 3</b> <span class='cm'>(range(1, 4) : jusqu'à 3 compris)</span><br>Cases coloriées : <b class='g'>(1, 3), (2, 3), (3, 3)</b>"}, {"kind": "script", "n": 9, "script": "x = 1 + 2\ny = 4\npaint(x, y)", "title": "Script 10 sur 18", "paints": [[3, 4]], "text": "<b class='y'>x</b> = 1 + 2 = <b class='g'>3</b><br><b class='y'>y</b> = 4<br>Cases coloriées : <b class='g'>(3, 4)</b>"}, {"kind": "script", "n": 10, "script": "a = 2*4 + 1\nfor x in range(a, a+3):\n    paint(x, 3)", "title": "Script 11 sur 18", "paints": [[9, 3], [10, 3], [11, 3]], "text": "<b class='y'>a</b> = 2*4 + 1 = <b class='g'>9</b><br><b class='y'>x</b> prend les valeurs <b class='g'>9, 10, 11</b> <span class='cm'>(range(a, a+3) : jusqu'à 11 compris)</span><br>Cases coloriées : <b class='g'>(9, 3), (10, 3), (11, 3)</b>"}, {"kind": "script", "n": 11, "script": "for x in range(13, 16):\n    paint(x, 2 - 1)", "title": "Script 12 sur 18", "paints": [[13, 1], [14, 1], [15, 1]], "text": "<b class='y'>x</b> prend les valeurs <b class='g'>13, 14, 15</b> <span class='cm'>(range(13, 16) : jusqu'à 15 compris)</span><br>Cases coloriées : <b class='g'>(13, 1), (14, 1), (15, 1)</b>"}, {"kind": "script", "n": 12, "script": "y = 5\nfor x in range(1, 4):\n    paint(x, y)", "title": "Script 13 sur 18", "paints": [[1, 5], [2, 5], [3, 5]], "text": "<b class='y'>y</b> = 5<br><b class='y'>x</b> prend les valeurs <b class='g'>1, 2, 3</b> <span class='cm'>(range(1, 4) : jusqu'à 3 compris)</span><br>Cases coloriées : <b class='g'>(1, 5), (2, 5), (3, 5)</b>"}, {"kind": "script", "n": 13, "script": "for x in range(9, 12, 2):\n  for y in range(2, 5, 2):\n    paint(x, y)", "title": "Script 14 sur 18", "paints": [[9, 2], [9, 4], [11, 2], [11, 4]], "text": "<b class='y'>x</b> prend les valeurs <b class='g'>9, 11</b> <span class='cm'>(range(9, 12, 2) : jusqu'à 11 compris, de 2 en 2)</span><br><b class='y'>y</b> prend les valeurs <b class='g'>2, 4</b> <span class='cm'>(range(2, 5, 2) : jusqu'à 4 compris, de 2 en 2)</span><br>Cases coloriées : <b class='g'>(9, 2), (9, 4), (11, 2), (11, 4)</b>"}, {"kind": "script", "n": 14, "script": "x = 5\ny = 2*2\npaint(x, y)", "title": "Script 15 sur 18", "paints": [[5, 4]], "text": "<b class='y'>x</b> = 5<br><b class='y'>y</b> = 2*2 = <b class='g'>4</b><br>Cases coloriées : <b class='g'>(5, 4)</b>"}, {"kind": "script", "n": 15, "script": "a = 13\nfor x in range(a, a+3):\n    paint(x, 3)", "title": "Script 16 sur 18", "paints": [[13, 3], [14, 3], [15, 3]], "text": "<b class='y'>a</b> = 13<br><b class='y'>x</b> prend les valeurs <b class='g'>13, 14, 15</b> <span class='cm'>(range(a, a+3) : jusqu'à 15 compris)</span><br>Cases coloriées : <b class='g'>(13, 3), (14, 3), (15, 3)</b>"}, {"kind": "script", "n": 16, "script": "y = 5 - 4\nfor x in range(5, 8):\n    paint(x, y)", "title": "Script 17 sur 18", "paints": [[5, 1], [6, 1], [7, 1]], "text": "<b class='y'>y</b> = 5 - 4 = <b class='g'>1</b><br><b class='y'>x</b> prend les valeurs <b class='g'>5, 6, 7</b> <span class='cm'>(range(5, 8) : jusqu'à 7 compris)</span><br>Cases coloriées : <b class='g'>(5, 1), (6, 1), (7, 1)</b>"}, {"kind": "script", "n": 17, "script": "x0 = 12 + 1\nfor x in range(x0, x0+3):\n    paint(x, 5)", "title": "Script 18 sur 18", "paints": [[13, 5], [14, 5], [15, 5]], "text": "<b class='y'>x0</b> = 12 + 1 = <b class='g'>13</b><br><b class='y'>x</b> prend les valeurs <b class='g'>13, 14, 15</b> <span class='cm'>(range(x0, x0+3) : jusqu'à 15 compris)</span><br>Cases coloriées : <b class='g'>(13, 5), (14, 5), (15, 5)</b>"}, {"kind": "end", "title": "Lecture : 4 chiffres", "paints": [], "text": "Le dessin forme <b>quatre chiffres en blocs</b>, séparés par une colonne vide : <b class='g'>5</b>, <b class='g'>2</b>, <b class='g'>8</b>, <b class='g'>3</b>.<br>Le code est <b class='g'>5283</b>."}]};const $=id=>document.getElementById(id);
+let b='<div></div>';for(let x=1;x<=D.W;x++)b+=`<div>${x}</div>`;
+for(let y=1;y<=D.H;y++){b+=`<div class="ry">${y}</div>`;for(let x=1;x<=D.W;x++)b+=`<div class="cell" id="c${x}_${y}"></div>`}
+$('board').innerHTML=b;
+$('arow').innerHTML=[...D.CODE].map((_,i)=>`<div class="ab" id="d${i}"></div>`).join('');
+$('dots').innerHTML=D.steps.map((_,i)=>`<div class="dot" id="p${i}"></div>`).join('');
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+let cur=0;
+function go(n){
+  cur=Math.max(0,Math.min(D.steps.length-1,n));const s=D.steps[cur];
+  const on=new Set();
+  D.steps.forEach((st,i)=>{if(i<cur||(i===cur&&st.kind==='script'&&false))st.paints.forEach(p=>on.add(p[0]+'_'+p[1]))});
+  const nw=new Set(s.paints.map(p=>p[0]+'_'+p[1]));
+  for(let x=1;x<=D.W;x++)for(let y=1;y<=D.H;y++){const k=x+'_'+y;const c=$('c'+k);
+    c.className='cell'+(nw.has(k)?' new':on.has(k)?' on':'');
+    if(s.kind==='end'&&on.has(k)&&(x%4!==0))c.classList.add('dg')}
+  if(s.kind==='script'){$('code').innerHTML=s.script.split('\n').map(l=>`<span class="ln hl">${esc(l)}</span>`).join('')}
+  else if(s.kind==='legend')$('code').innerHTML='<span class="ln">for x in range(5, 8):</span><span class="ln">    paint(x, 1)</span><span class="ln cm"># x = 5, 6, 7  (pas 8 !)</span>';
+  else $('code').innerHTML='<span class="none">// le script courant apparaît ici</span>';
+  $('st').textContent=s.title;$('sx').innerHTML=s.text;
+  const fin=s.kind==='end';
+  [...D.CODE].forEach((d,i)=>{const a=$('d'+i);a.textContent=fin?d:'';a.className='ab'+(fin?' on':'')});
+  D.steps.forEach((_,i)=>$('p'+i).className='dot'+(i<cur?' on':i===cur?' cur':''));
+  $('cnt').textContent=`étape ${cur+1}/${D.steps.length}`;
+  $('bp').disabled=cur===0;$('bn').disabled=$('bs').disabled=cur===D.steps.length-1;
+}
+$('bn').onclick=()=>go(cur+1);$('bp').onclick=()=>go(cur-1);$('bs').onclick=()=>go(D.steps.length-1);
+document.onkeydown=e=>{if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();go(cur+1)}if(e.key==='ArrowLeft')go(cur-1)};
+go(0);
+</script></body></html>

@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tapis de formation + cartes</title>
+<style>:root{--bg:#f6f1e7;--ink:#222;--mute:#666;--line:#d9d0bd;--acc:#0a2a6b;--ok:#1a7a3a;--no:#c0222c;--hi:#ffe9a6}
+*{box-sizing:border-box}body{margin:0;padding:12px;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;max-width:760px;margin-inline:auto}
+h1{font-size:1.25rem;margin:6px 0 2px;color:var(--acc)}.sub{color:var(--mute);font-size:.88rem;margin-bottom:10px}a{color:#1b3a8a}
+.box{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0}
+button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid #333;background:#222;color:#fff;cursor:pointer}button.l{background:#fff;color:#222}
+.cin{font:700 1.4rem ui-monospace,monospace;letter-spacing:.3em;width:9em;text-align:center;padding:6px;border:2px solid var(--line);border-radius:8px}
+#msg{margin-top:8px;font-weight:600;min-height:1.4em}.ok{color:var(--ok)}.no{color:var(--no)}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}.shake{animation:shake .25s}.rw{display:flex;gap:8px;align-items:center;margin:10px 0;flex-wrap:wrap;justify-content:center}.sl{border:2px dashed var(--line);border-radius:10px;padding:6px;text-align:center;min-width:130px}.sl select{font:inherit;width:100%}.sl small{display:block;color:var(--mute)}.op{font-size:1.6rem;color:#0a2a6b}.eq{font-weight:700}.sl.g{border:2px solid var(--ok);background:#e6f6e6}.sl.b{border-color:var(--no)}table{border-collapse:collapse;font-size:.85rem;margin:6px auto}td,th{border:1px solid var(--line);padding:3px 8px}</style></head><body><a href="../puzzle.html?id=d2">← Retour à l'énigme</a><h1>Tapis de formation + cartes</h1><div class="sub">Place les cartes et fais les calculs.</div>
+<div class="box"><b>Les 6 cartes</b><table id="tb"></table></div><div class="box"><div id="rows"></div><div class="rw" style="font-size:1.1rem"><span id="fin"></span></div></div><div class="sub">Place chaque carte au bon poste. Rangée 1 : attaquant gauche − centre + attaquant droit. Rangée 2 : défenseur gauche × défenseur droit. Rangée 3 : gardien. Code = masque + voyant − filet.</div><div class="box" id="cb"><b>Code trouvé ?</b><br><br><input class="cin" id="c" inputmode="numeric" autocomplete="off" maxlength="4"> <button id="go">Vérifier</button><div id="msg"></div></div>
+<script>const CN=4,CH="9e4067ac93c6febda554d724d453d78bf3e28a7742cdec57ee47c5c706fbe940";const D={"p": [["Texier", "AG", 85], ["Suzuki", "C", 14], ["Caufield", "AD", 13], ["Hutson", "DG", 48], ["Carrier", "DD", 45], ["Montembeault", "G", 35]]};
+async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function chk(){const v=document.getElementById('c').value.trim(),m=document.getElementById('msg');if(v.length!==CN){m.className='no';m.textContent='Le code a '+CN+' chiffres.';return}
+ const ok=(await sha(v))===CH;m.className=ok?'ok':'no';m.textContent=ok?'Bravo ! Ce code ouvre l\'enveloppe suivante.':'Pas tout à fait. Regarde encore.'}
+document.getElementById('go').onclick=chk;document.getElementById('c').onkeydown=e=>{if(e.key==='Enter')chk()};
+
+document.getElementById('tb').innerHTML='<tr><th>Joueur</th><th>Poste</th><th>Numéro</th></tr>'+D.p.map(p=>`<tr><td>${p[0]}</td><td>${p[1]}</td><td><b>${p[2]}</b></td></tr>`).join('');
+const ROWS=[['AG','−','C','+','AD','Masque'],['DG','×','DD','Voyant'],['G','Filet']];
+const isPos=c=>D.p.some(p=>p[1]===c);let h='';ROWS.forEach((r,i)=>{h+='<div class="rw">'+r.map((c,k)=>k===r.length-1?`<span class="eq">= ${c} <b id="v${i}">?</b></span>`:isPos(c)?`<div class="sl"><small>${c}</small><select data-pos="${c}"><option value="">—</option>${D.p.map(p=>`<option>${p[0]}</option>`).join('')}</select></div>`:`<span class="op">${c}</span>`).join('')+'</div>'});
+document.getElementById('rows').innerHTML=h;const num=n=>D.p.find(p=>p[0]===n)[2];
+function upd(){const s={};document.querySelectorAll('select').forEach(e=>{s[e.dataset.pos]=e.value;const ok=e.value&&D.p.find(p=>p[0]===e.value)[1]===e.dataset.pos;e.closest('.sl').className='sl'+(e.value?(ok?' g':' b'):'')});
+ const f=(...k)=>k.every(x=>s[x]);const v0=f('AG','C','AD')?num(s.AG)-num(s.C)+num(s.AD):null,v1=f('DG','DD')?num(s.DG)*num(s.DD):null,v2=s.G?num(s.G):null;
+ [v0,v1,v2].forEach((v,i)=>document.getElementById('v'+i).textContent=v===null?'?':v);
+ document.getElementById('fin').innerHTML=v0!==null&&v1!==null&&v2!==null?`Masque + Voyant − Filet = ${v0} + ${v1} − ${v2} = <b>${v0+v1-v2}</b>`:''}
+document.getElementById('rows').addEventListener('change',upd);</script></body></html>

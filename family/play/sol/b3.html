@@ -1,0 +1,103 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solution animée - Énigme 03</title>
+<style>
+:root{--bg:#0e1a12;--panel:#14261a;--ink:#d8f5de;--g:#7CFC9a;--r:#ff6b6b;--cm:#6f9a78;--line:#2a4a33}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Courier New",monospace;min-height:100vh}
+.wrap{max-width:980px;margin:0 auto;padding:12px}
+.bar{background:#000;color:var(--g);padding:8px 14px;border-radius:8px 8px 0 0;display:flex;justify-content:space-between;font-size:14px}
+.win{border:1px solid var(--line);border-top:0;border-radius:0 0 8px 8px;padding:14px;background:var(--panel)}
+h1{font-size:20px;margin:0 0 4px;color:var(--g)} .cm{color:var(--cm);font-size:13px;margin:0 0 12px}
+.cols{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:860px){.cols{grid-template-columns:230px 1fr}}
+ol{list-style:none;margin:0;padding:0;counter-reset:k}
+.clue{counter-increment:k;display:flex;gap:8px;padding:6px 8px;margin-bottom:5px;border:1px dashed var(--line);border-radius:5px;font-size:13px;line-height:1.3;color:#7fa588;transition:.3s}
+.clue:before{content:counter(k);font-weight:bold;width:14px;flex:none}
+.clue.done{color:var(--ink);border-style:solid;border-color:#3a6b48}
+.clue.now{color:#04210d;background:var(--g);border-color:var(--g);transform:scale(1.03);box-shadow:0 0 14px #7cfc9a88}
+.gridbox{overflow-x:auto}
+.grid{display:grid;grid-template-columns:46px repeat(12,minmax(20px,1fr));min-width:340px;gap:2px}
+.grid div{text-align:center;font-size:12px}
+.grp{background:#000;color:var(--g);padding:3px 0;letter-spacing:.1em;font-size:10px!important;border-radius:3px}
+.h{background:#1b3324;padding:5px 0;border-radius:3px;font-size:11px!important}
+.n{text-align:right!important;padding-right:6px;font-weight:bold;align-self:center;font-size:13px!important}
+.cell{height:34px;border:1px solid var(--line);border-radius:4px;background:#0f1f15;position:relative;display:flex;align-items:center;justify-content:center;font-size:18px!important;font-weight:bold}
+.cell.x{color:var(--r)} .cell.v{color:#04210d;background:var(--g);border-color:var(--g)}
+.cell.new{animation:pop .7s ease}
+.cell.v.new{animation:popv .9s ease}
+@keyframes pop{0%{transform:scale(2.2);background:#5a1f1f}60%{transform:scale(.9)}100%{transform:scale(1)}}
+@keyframes popv{0%{transform:scale(2.4);box-shadow:0 0 0 #7cfc9a}50%{box-shadow:0 0 22px #7cfc9a}100%{transform:scale(1)}}
+.story{margin-top:14px;border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:#0f1f15;min-height:116px}
+.story h2{font-size:15px;margin:0 0 6px;color:var(--g)}
+.story p{margin:0;font-size:15px;line-height:1.5}
+b.g{color:var(--g)} b.r{color:var(--r)}
+.ctrl{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+button{font:inherit;font-size:15px;padding:10px 16px;border-radius:8px;border:1px solid var(--g);background:transparent;color:var(--g);cursor:pointer}
+button.main{background:var(--g);color:#04210d;font-weight:bold}
+button:disabled{opacity:.3;cursor:default}
+.dots{display:flex;gap:5px;flex:1;justify-content:center;flex-wrap:wrap}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--line);cursor:pointer}
+.dot.on{background:var(--g)}
+.answer{display:none;margin-top:14px;text-align:center}
+.answer.show{display:block}
+.row{display:flex;gap:12px;justify-content:center}
+.a .al{font-size:12px;color:var(--cm)} .a .nm{font-size:12px;color:var(--ink);margin-top:2px}
+.ab{width:54px;height:64px;border:2px solid var(--g);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:bold;color:var(--g);background:#0f1f15;opacity:0;transform:translateY(14px) scale(.7)}
+.show .ab{animation:rise .6s forwards}
+.show .a:nth-child(2) .ab{animation-delay:.35s}.show .a:nth-child(3) .ab{animation-delay:.7s}.show .a:nth-child(4) .ab{animation-delay:1.05s}
+@keyframes rise{to{opacity:1;transform:none}}
+.ok{margin-top:10px;color:var(--g);font-size:15px;opacity:0}.show .ok{animation:rise .6s 1.6s forwards}
+</style></head><body><div class="wrap">
+<div class="bar"><span>solution_03.py</span><span id="cnt"></span></div>
+<div class="win">
+<h1>Énigme 03 : la solution, pas à pas</h1>
+<p class="cm">// Appuie sur « Suivant » (ou la flèche →). Chaque indice élimine des cases.</p>
+<div class="cols">
+ <ol id="clues"></ol>
+ <div>
+  <div class="gridbox"><div class="grid" id="grid"></div></div>
+  <div class="story"><h2 id="st"></h2><p id="sx"></p></div>
+  <div class="answer" id="ans"><div class="row" id="arow"></div><div class="ok" id="ok"></div></div>
+  <div class="ctrl"><button id="prev">← Précédent</button><div class="dots" id="dots"></div><button class="main" id="next">Suivant →</button></div>
+ </div>
+</div></div></div>
+<script>
+const D={"P": ["Léa", "Max", "Zoé", "Tom"], "COLS": ["Python", "Java", "C", "Rust", "1er", "2e", "3e", "4e", "9", "0", "3", "6"], "CLUES": ["Max finit avant Léa.", "Le bug 0 est corrigé juste après le bug 3.", "Zoé n'écrit ni en Python ni en Java.", "Celui qui écrit en Rust finit juste après celui qui écrit en Python.", "Tom n'a ni le bug 9 ni le bug 6.", "Zoé finit dernière.", "Le bug 3 est corrigé en Rust.", "Tom n'écrit pas en Rust.", "Max n'a pas le bug 6."], "STEPS": [{"clues": [], "title": "La grille vide", "text": "9 indices, 4 personnes, 3 catégories. On avance indice par indice : un <b class='r'>✗</b> veut dire « impossible », un <b class='g'>✓</b> veut dire « sûr ». On commence par l'indice le plus direct.", "ops": []}, {"clues": [6], "title": "Indice 6 : Zoé finit dernière", "text": "Zoé est <b class='g'>4e</b>. Donc personne d'autre n'est 4e, et Zoé n'est ni 1re, ni 2e, ni 3e.", "ops": [["v", 2, 7], ["x", 2, 4], ["x", 2, 5], ["x", 2, 6], ["x", 0, 7], ["x", 1, 7], ["x", 3, 7]]}, {"clues": [7, 8], "title": "Indices 7 + 8 : Rust, bug 3, Tom", "text": "Le bug 3 est écrit en Rust, et Tom n'écrit pas en Rust. Donc <b class='r'>Tom n'a pas le bug 3</b>.", "ops": [["x", 3, 3], ["x", 3, 10]]}, {"clues": [5], "title": "Indice 5 : Tom et ses bugs", "text": "Tom n'a ni le 9 ni le 6, ni le 3 (étape d'avant). Il ne reste que le <b class='g'>bug 0</b> pour Tom. Les autres ne peuvent donc pas avoir le 0.", "ops": [["x", 3, 8], ["x", 3, 11], ["v", 3, 9], ["x", 0, 9], ["x", 1, 9], ["x", 2, 9]]}, {"clues": [3], "title": "Indice 3 : Zoé n'est pas Python ni Java", "text": "Pour Zoé il reste deux langages : C ou Rust.", "ops": [["x", 2, 0], ["x", 2, 1]]}, {"clues": [2, 6], "title": "Indices 2 + 6 : Zoé n'est pas en Rust", "text": "Le bug 0 (Tom) est corrigé <i>juste après</i> le bug 3 (Rust). Si Zoé était en Rust, elle aurait le bug 3 et finirait 4e : Tom finirait 5e, ce qui n'existe pas. Donc Zoé est en <b class='g'>C</b>, et personne d'autre n'est en C.", "ops": [["x", 2, 3], ["v", 2, 2], ["x", 0, 2], ["x", 1, 2], ["x", 3, 2], ["x", 2, 10]]}, {"clues": [4, 2], "title": "Indices 4 + 2 : trois qui se suivent", "text": "Python, puis Rust (juste après), puis Tom (juste après le bug 3 de Rust) : <b>trois places qui se suivent</b>. Zoé a la 4e. Ils occupent donc 1er, 2e et 3e : Tom est <b class='g'>3e</b>, Rust 2e, Python 1er. Tom n'est pas Python, il écrit en <b class='g'>Java</b>.", "ops": [["v", 3, 6], ["x", 3, 4], ["x", 3, 5], ["x", 0, 6], ["x", 1, 6], ["x", 3, 0], ["v", 3, 1], ["x", 0, 1], ["x", 1, 1]]}, {"clues": [1], "title": "Indice 1 : Max avant Léa", "text": "Il reste Léa et Max pour les places 1 et 2, avec Python et Rust. Max finit avant Léa : Max <b class='g'>1er</b> (Python), Léa <b class='g'>2e</b> (Rust). Léa écrit en Rust : elle a le <b class='g'>bug 3</b>.", "ops": [["v", 1, 4], ["x", 1, 5], ["v", 0, 5], ["x", 0, 4], ["v", 1, 0], ["x", 0, 0], ["v", 0, 3], ["x", 1, 3], ["v", 0, 10], ["x", 1, 10]]}, {"clues": [9], "title": "Indice 9 : Max n'a pas le 6", "text": "Il reste les bugs 9 et 6 pour Max et Zoé. Max n'a pas le 6 : Max a le <b class='g'>9</b> et Zoé a le <b class='g'>6</b>.", "ops": [["x", 1, 11], ["v", 1, 8], ["x", 2, 8], ["v", 2, 11], ["x", 0, 8], ["x", 0, 11]]}, {"clues": [], "title": "Lecture du code", "final": true, "text": "On lit les bugs dans l'ordre d'arrivée : Max <b>9</b>, Léa <b>3</b>, Tom <b>0</b>, Zoé <b>6</b>.", "ops": []}], "TRUTH": {"Léa": ["Rust", "2e", "3"], "Max": ["Python", "1er", "9"], "Zoé": ["C", "4e", "6"], "Tom": ["Java", "3e", "0"]}, "CODE": "9306"};
+const $=id=>document.getElementById(id);
+let cur=0;
+$('clues').innerHTML=D.CLUES.map((c,i)=>`<li class="clue" id="c${i+1}">${c}</li>`).join('');
+let g='<div></div><div class="grp" style="grid-column:span 4">LANGAGE</div><div class="grp" style="grid-column:span 4">ARRIVÉE</div><div class="grp" style="grid-column:span 4">N° DU BUG</div><div></div>'+D.COLS.map(c=>`<div class="h">${c}</div>`).join('');
+D.P.forEach((p,r)=>{g+=`<div class="n">${p}</div>`;D.COLS.forEach((c,k)=>g+=`<div class="cell" id="k${r}_${k}"></div>`)});
+$('grid').innerHTML=g;
+$('dots').innerHTML=D.STEPS.map((_,i)=>`<div class="dot" data-i="${i}"></div>`).join('');
+$('dots').onclick=e=>{if(e.target.dataset.i!==undefined)go(+e.target.dataset.i)};
+function go(n){
+  cur=Math.max(0,Math.min(D.STEPS.length-1,n));
+  const st={};
+  for(let i=0;i<=cur;i++)D.STEPS[i].ops.forEach(([k,r,c])=>st[r+'_'+c]=[k,i]);
+  document.querySelectorAll('.cell').forEach(el=>{
+    const s=st[el.id.slice(1)];
+    el.className='cell'+(s?' '+s[0]:'')+(s&&s[1]===cur?' new':'');
+    el.textContent=s?(s[0]==='x'?'✗':'✓'):'';
+  });
+  const used=new Set();for(let i=0;i<cur;i++)D.STEPS[i].clues.forEach(c=>used.add(c));
+  document.querySelectorAll('.clue').forEach((el,i)=>{const n=i+1;
+    el.className='clue'+(D.STEPS[cur].clues.includes(n)?' now':used.has(n)?' done':'')});
+  const s=D.STEPS[cur];
+  $('st').textContent=s.title;$('sx').innerHTML=s.text;
+  $('cnt').textContent=`étape ${cur+1}/${D.STEPS.length}`;
+  document.querySelectorAll('.dot').forEach((d,i)=>d.className='dot'+(i<=cur?' on':''));
+  $('prev').disabled=cur===0;$('next').disabled=cur===D.STEPS.length-1;
+  const a=$('ans');a.classList.remove('show');
+  if(s.final){
+    const order=D.P.slice().sort((x,y)=>parseInt(D.TRUTH[x][1])-parseInt(D.TRUTH[y][1]));
+    $('arow').innerHTML=order.map(p=>`<div class="a"><div class="al">${D.TRUTH[p][1]}</div><div class="ab">${D.TRUTH[p][2]}</div><div class="nm">${p}</div></div>`).join('');
+    $('ok').textContent='Code : '+D.CODE+'  →  ouvre l\'enveloppe suivante';
+    void a.offsetWidth;a.classList.add('show');
+  }
+}
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);
+document.onkeydown=e=>{if(e.key==='ArrowRight'||e.key===' ')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)};
+go(0);
+</script></body></html>

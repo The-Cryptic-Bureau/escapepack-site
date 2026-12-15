@@ -1,0 +1,107 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solution animée - Les quatre critiques</title>
+<style>
+:root{--bg:#f6f1e7;--panel:#fffdf8;--ink:#202842;--g:#1c7a45;--r:#a01c28;--cm:#7a7f96;--line:#c9c5b8;--navy:#202842}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,serif;min-height:100vh}
+.wrap{max-width:1000px;margin:0 auto;padding:12px}
+.bar{background:var(--navy);color:#fff;padding:10px 16px;border-radius:8px 8px 0 0;display:flex;justify-content:space-between;font-size:14px;letter-spacing:.08em}
+.win{border:1px solid var(--line);border-top:0;border-radius:0 0 8px 8px;padding:14px;background:var(--panel)}
+h1{font-size:24px;margin:0 0 2px;color:var(--r)} .cm{color:var(--cm);font-size:14px;margin:0 0 12px;font-style:italic}
+.cols{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:900px){.cols{grid-template-columns:250px 1fr}}
+ol{list-style:none;margin:0;padding:0;counter-reset:k}
+.clue{counter-increment:k;display:flex;gap:8px;padding:6px 8px;margin-bottom:5px;border:1px dashed var(--line);border-radius:5px;font-size:12.5px;line-height:1.3;color:#9a9db0;transition:.3s}
+.clue:before{content:counter(k) ".";font-weight:bold;width:18px;flex:none;color:var(--r)}
+.clue.done{color:var(--ink);border-style:solid;background:#f1ede2}
+.clue.now{color:#fff;background:var(--navy);border-color:var(--navy);transform:scale(1.03);box-shadow:0 4px 14px #20284266}
+.clue.now:before{color:#ffb3ba}
+.gridbox{overflow-x:auto}
+.grid{display:grid;grid-template-columns:62px repeat(16,minmax(19px,1fr));min-width:430px;gap:2px}
+.grid div{text-align:center;font-size:12px}
+.grp{background:var(--navy);color:#fff;padding:3px 0;letter-spacing:.08em;font-size:9px!important;border-radius:3px}
+.h{background:#ebe6d8;border-radius:3px;font-size:10.5px!important;height:70px;display:flex;align-items:center;justify-content:center}
+.h span{writing-mode:vertical-rl;transform:rotate(180deg)}
+.h.n1{font-size:14px!important;font-weight:bold}
+.n{text-align:right!important;padding-right:6px;font-weight:bold;align-self:center;font-size:13px!important}
+.cell{height:34px;border:1px solid var(--line);border-radius:4px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:17px!important;font-weight:bold}
+.cell.x{color:var(--r);background:#fbeeee} .cell.v{color:#fff;background:var(--g);border-color:var(--g)}
+.cell.new{animation:pop .7s ease}
+.cell.v.new{animation:popv .9s ease}
+@keyframes pop{0%{transform:scale(2.2);background:#f3b9be}60%{transform:scale(.9)}100%{transform:scale(1)}}
+@keyframes popv{0%{transform:scale(2.4);box-shadow:0 0 0 #1c7a45}50%{box-shadow:0 0 20px #1c7a45}100%{transform:scale(1)}}
+.story{margin-top:14px;border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:#fff;min-height:130px}
+.story h2{font-size:16px;margin:0 0 6px;color:var(--r)}
+.story p{margin:0;font-size:15px;line-height:1.5}
+b.g{color:var(--g)} b.r{color:var(--r)}
+.ctrl{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+button{font:inherit;font-size:15px;padding:10px 16px;border-radius:8px;border:1px solid var(--navy);background:transparent;color:var(--navy);cursor:pointer}
+button.main{background:var(--r);border-color:var(--r);color:#fff;font-weight:bold}
+button:disabled{opacity:.3;cursor:default}
+.dots{display:flex;gap:5px;flex:1;justify-content:center;flex-wrap:wrap}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--line);cursor:pointer}
+.dot.on{background:var(--r)}
+.answer{display:none;margin-top:14px;text-align:center}
+.answer.show{display:block}
+.row{display:flex;gap:12px;justify-content:center}
+.a .al{font-size:12px;color:var(--cm)} .a .nm{font-size:12px;margin-top:2px}
+.ab{width:56px;height:66px;border:2px solid var(--r);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:bold;color:var(--r);background:#fff;opacity:0;transform:translateY(14px) scale(.7)}
+.show .ab{animation:rise .6s forwards}
+.show .a:nth-child(2) .ab{animation-delay:.35s}.show .a:nth-child(3) .ab{animation-delay:.7s}.show .a:nth-child(4) .ab{animation-delay:1.05s}
+@keyframes rise{to{opacity:1;transform:none}}
+.ok{margin-top:10px;color:var(--r);font-size:16px;font-weight:bold;opacity:0}.show .ok{animation:rise .6s 1.6s forwards}
+</style></head><body><div class="wrap">
+<div class="bar"><span>LES QUATRE CRITIQUES · SOLUTION</span><span id="cnt"></span></div>
+<div class="win">
+<h1>Les quatre critiques : la solution, pas à pas</h1>
+<p class="cm">Appuie sur « Suivant » (ou la flèche →). Chaque indice élimine des cases.</p>
+<div class="cols">
+ <ol id="clues"></ol>
+ <div>
+  <div class="gridbox"><div class="grid" id="grid"></div></div>
+  <div class="story"><h2 id="st"></h2><p id="sx"></p></div>
+  <div class="answer" id="ans"><div class="row" id="arow"></div><div class="ok" id="ok"></div></div>
+  <div class="ctrl"><button id="prev">← Précédent</button><div class="dots" id="dots"></div><button class="main" id="next">Suivant →</button></div>
+ </div>
+</div></div></div>
+<script>
+const D={"P": ["Hugo", "Céleste", "Octave", "Inès"], "FULL": {"Hugo": "Hugo Marchand", "Céleste": "Céleste Rousseau", "Octave": "Octave Lenoir", "Inès": "Inès Delacroix"}, "COLS": ["Sole", "Camembert", "Teurgoule", "Tripes", "Calvados", "Poiré", "Cidre", "Pommeau", "2", "5", "7", "9", "#1", "#2", "#3", "#4"], "LABEL": {"Sole": "Sole", "Camembert": "Camembert", "Teurgoule": "Teurgoule", "Tripes": "Tripes", "Calvados": "Calvados", "Poiré": "Poiré", "Cidre": "Cidre", "Pommeau": "Pommeau", "2": "2", "5": "5", "7": "7", "9": "9", "#1": "1", "#2": "2", "#3": "3", "#4": "4"}, "CLUES": ["Céleste Rousseau est assis à la place 2.", "Inès Delacroix est assis à la place 4.", "Celui qui a donné 2/10 est assis juste à gauche de Céleste Rousseau.", "Octave Lenoir n'est pas celui qui a donné 7/10.", "Celui qui a bu le poiré est assis juste à gauche de celui qui a mangé la teurgoule.", "Celui qui a donné 7/10 est assis juste à gauche de celui qui a bu le cidre.", "Octave Lenoir a donné exactement 2 points de plus que celui qui a mangé le camembert rôti.", "Celui qui a bu le calvados est assis juste à gauche de Céleste Rousseau.", "Celui qui a mangé la sole normande est celui qui a bu le calvados."], "STEPS": [{"clues": [], "title": "La grille vide", "text": "4 critiques, 4 plats, 4 boissons, 4 notes, 4 places. Un <b class='r'>✗</b> veut dire « impossible », un <b class='g'>✓</b> veut dire « sûr ». On commence par les indices qui donnent une place.", "ops": []}, {"clues": [1, 2], "title": "Indices 1 + 2 : deux places connues", "text": "Céleste est à la <b class='g'>place 2</b> et Inès à la <b class='g'>place 4</b>. Il reste les places 1 et 3 pour Hugo et Octave : ils ne peuvent être ni en 2 ni en 4.", "ops": [["v", 1, 13], ["v", 3, 15], ["x", 1, 12], ["x", 1, 14], ["x", 1, 15], ["x", 3, 12], ["x", 3, 13], ["x", 3, 14], ["x", 0, 13], ["x", 0, 15], ["x", 2, 13], ["x", 2, 15]]}, {"clues": [3, 8, 9], "title": "Indices 3 + 8 + 9 : la place 1", "text": "Juste à gauche de Céleste (place 2), c'est la <b>place 1</b>. Cette personne a le <b>2/10</b> (indice 3) et le <b>calvados</b> (indice 8). Et la sole est le calvados (indice 9) : elle a aussi la <b>sole</b>. Ni Céleste ni Inès n'ont donc 2, calvados ou sole.", "ops": [["x", 1, 8], ["x", 1, 4], ["x", 1, 0], ["x", 3, 8], ["x", 3, 4], ["x", 3, 0]]}, {"clues": [7], "title": "Indice 7 : Octave et les 2 points d'écart", "text": "Octave a 2 points de plus que le camembert. Le camembert vaut au moins 5, donc Octave a <b>7 ou 9</b> : il n'a ni 2 ni 5, et il n'a pas mangé le camembert.", "ops": [["x", 2, 8], ["x", 2, 9], ["x", 2, 1]]}, {"clues": [3, 7], "title": "Qui est à la place 1 ?", "text": "La place 1 a le 2/10, et Octave n'a pas 2. Octave n'est donc pas à la place 1 : <b class='g'>Hugo est à la place 1</b>, Octave à la place 3. Hugo a le 2/10, le calvados et la sole.", "ops": [["v", 0, 12], ["v", 2, 14], ["x", 0, 14], ["x", 2, 12], ["v", 0, 8], ["v", 0, 4], ["v", 0, 0], ["x", 0, 9], ["x", 0, 10], ["x", 0, 11], ["x", 0, 1], ["x", 0, 2], ["x", 0, 3], ["x", 0, 5], ["x", 0, 6], ["x", 0, 7], ["x", 2, 4], ["x", 2, 0]]}, {"clues": [4, 7], "title": "Indice 4 : Octave a 9", "text": "Octave a 7 ou 9, mais l'indice 4 dit qu'il n'a pas 7. <b class='g'>Octave a 9</b>. Le camembert vaut donc 7 (indice 7).", "ops": [["v", 2, 11], ["x", 2, 10], ["x", 1, 11], ["x", 3, 11]]}, {"clues": [6], "title": "Indice 6 : le 7 n'est pas à la place 4", "text": "Le 7/10 est juste à gauche du cidre, donc pas à la dernière place. Inès (place 4) n'a pas 7 : elle a <b class='g'>5</b> et Céleste a <b class='g'>7</b>. Le cidre est juste à droite de Céleste : <b class='g'>Octave a le cidre</b>.", "ops": [["x", 3, 10], ["v", 1, 10], ["x", 1, 9], ["v", 3, 9], ["v", 2, 6], ["x", 1, 6], ["x", 3, 6]]}, {"clues": [7], "title": "Indice 7 (encore) : le camembert", "text": "Le camembert vaut 7 : c'est Céleste. Reste la teurgoule et les tripes pour Octave et Inès.", "ops": [["v", 1, 1], ["x", 3, 1], ["x", 1, 2], ["x", 1, 3]]}, {"clues": [5], "title": "Indice 5 : le poiré et la teurgoule", "text": "Le poiré est juste à gauche de la teurgoule. Si Inès (place 4) avait la teurgoule, le poiré serait à Octave, qui boit déjà le cidre. Donc <b class='g'>Octave a la teurgoule</b>, et le poiré est à sa gauche : <b class='g'>Céleste</b>. Inès a les <b class='g'>tripes</b> et le <b class='g'>pommeau</b>.", "ops": [["v", 2, 2], ["x", 3, 2], ["x", 2, 3], ["v", 3, 3], ["v", 1, 5], ["x", 2, 5], ["x", 3, 5], ["v", 3, 7], ["x", 1, 7], ["x", 2, 7]]}, {"clues": [], "title": "Lecture du code", "final": true, "text": "Les notes, dans l'ordre des places 1 à 4 : Hugo <b>2</b>, Céleste <b>7</b>, Octave <b>9</b>, Inès <b>5</b>.", "ops": []}], "TRUTH": {"Hugo": [1, "Sole", "Calvados", 2], "Céleste": [2, "Camembert", "Poiré", 7], "Octave": [3, "Teurgoule", "Cidre", 9], "Inès": [4, "Tripes", "Pommeau", 5]}, "CODE": "2795"};
+const $=id=>document.getElementById(id);
+let cur=0;
+$('clues').innerHTML=D.CLUES.map((c,i)=>`<li class="clue" id="c${i+1}">${c}</li>`).join('');
+let g='<div></div><div class="grp" style="grid-column:span 4">PLAT</div><div class="grp" style="grid-column:span 4">BOISSON</div><div class="grp" style="grid-column:span 4">NOTE /10</div><div class="grp" style="grid-column:span 4">PLACE</div><div></div>'
+ +D.COLS.map(c=>`<div class="h ${/^(#|\d)/.test(c)?'n1':''}"><span>${D.LABEL[c]}</span></div>`).join('');
+D.P.forEach((p,r)=>{g+=`<div class="n">${p}</div>`;D.COLS.forEach((c,k)=>g+=`<div class="cell" id="k${r}_${k}"></div>`)});
+$('grid').innerHTML=g;
+$('dots').innerHTML=D.STEPS.map((_,i)=>`<div class="dot" data-i="${i}"></div>`).join('');
+$('dots').onclick=e=>{if(e.target.dataset.i!==undefined)go(+e.target.dataset.i)};
+function go(n){
+  cur=Math.max(0,Math.min(D.STEPS.length-1,n));
+  const st={};
+  for(let i=0;i<=cur;i++)D.STEPS[i].ops.forEach(([k,r,c])=>st[r+'_'+c]=[k,i]);
+  document.querySelectorAll('.cell').forEach(el=>{
+    const s=st[el.id.slice(1)];
+    el.className='cell'+(s?' '+s[0]:'')+(s&&s[1]===cur?' new':'');
+    el.textContent=s?(s[0]==='x'?'✗':'✓'):'';
+  });
+  const used=new Set();for(let i=0;i<cur;i++)D.STEPS[i].clues.forEach(c=>used.add(c));
+  document.querySelectorAll('.clue').forEach((el,i)=>{const n=i+1;
+    el.className='clue'+(D.STEPS[cur].clues.includes(n)?' now':used.has(n)?' done':'')});
+  const s=D.STEPS[cur];
+  $('st').textContent=s.title;$('sx').innerHTML=s.text;
+  $('cnt').textContent=`étape ${cur+1}/${D.STEPS.length}`;
+  document.querySelectorAll('.dot').forEach((d,i)=>d.className='dot'+(i<=cur?' on':''));
+  $('prev').disabled=cur===0;$('next').disabled=cur===D.STEPS.length-1;
+  const a=$('ans');a.classList.remove('show');
+  if(s.final){
+    const order=D.P.slice().sort((x,y)=>D.TRUTH[x][0]-D.TRUTH[y][0]);
+    $('arow').innerHTML=order.map(p=>`<div class="a"><div class="al">place ${D.TRUTH[p][0]}</div><div class="ab">${D.TRUTH[p][3]}</div><div class="nm">${p}</div></div>`).join('');
+    $('ok').textContent='Code : '+D.CODE+'  →  ouvre l\'enveloppe suivante';
+    void a.offsetWidth;a.classList.add('show');
+  }
+}
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);
+document.onkeydown=e=>{if(e.key==='ArrowRight'||e.key===' ')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)};
+go(0);
+</script></body></html>

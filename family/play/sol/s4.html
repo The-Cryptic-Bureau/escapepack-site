@@ -1,0 +1,62 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solution animée - Sœur, puzzle 4</title>
+<style>
+:root{--bg:#f7efe3;--panel:#fffaf1;--ink:#3b1620;--acc:#8b1e3f;--acc2:#e0a526;--line:#e3d2bb;--cm:#91707a;--good:#2f7d4f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,serif;min-height:100vh}
+.wrap{max-width:960px;margin:0 auto;padding:12px}
+.bar{background:var(--acc);color:#fff;padding:8px 14px;border-radius:10px 10px 0 0;display:flex;justify-content:space-between;font-size:14px;font-family:Arial,sans-serif}
+.win{border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;padding:14px;background:var(--panel)}
+h1{font-size:21px;margin:0 0 4px;color:var(--acc)} .cm{color:var(--cm);font-size:13px;margin:0 0 10px;font-family:Arial,sans-serif}
+.stage{margin:6px 0}
+.story{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--bg);min-height:104px;font-size:16px;line-height:1.55}
+.story .st{color:var(--cm);font-size:12px;margin-bottom:3px;font-family:Arial,sans-serif}
+.story b.g,b.g{color:var(--good)} .story b.y,b.y{color:var(--acc)} .story b.r,b.r{color:#d33}
+.ctrl{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center;font-family:Arial,sans-serif}
+button{font:inherit;font-size:14px;padding:9px 14px;border-radius:8px;border:1px solid var(--acc);background:transparent;color:var(--acc);cursor:pointer}
+button.main{background:var(--acc);color:#fff;font-weight:bold}
+button:disabled{opacity:.3;cursor:default}
+.dots{display:flex;gap:4px;flex:1;justify-content:center;flex-wrap:wrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--line)} .dot.on{background:var(--acc)} .dot.cur{background:var(--ink);transform:scale(1.4)}
+.codeRow{display:flex;gap:10px;justify-content:center;margin-top:12px;align-items:center}
+.codeRow .lab{color:var(--cm);font-size:13px;font-family:Arial,sans-serif}
+.ab{width:46px;height:56px;border:2px solid var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:bold;color:var(--acc);background:var(--bg)}
+.ab.on{border-color:var(--acc);animation:pop .6s}
+@keyframes pop{0%{transform:scale(.3)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+.pop{animation:pop .5s}
+.rv{background:#fff;border:3px double var(--ink);border-radius:6px;padding:16px 22px;max-width:640px;margin:auto;font-size:17px;line-height:2.1}.rv h3{margin:0;text-align:center;color:var(--acc);letter-spacing:.08em}.bar{display:inline-block;min-width:96px;height:26px;background:#14141c;border-radius:3px;vertical-align:middle;text-align:center;color:#fff;font-weight:bold;font-size:15px;line-height:26px;transition:.4s;position:relative}.bar.f{box-shadow:0 0 0 3px var(--acc2)}.bar.o{background:var(--acc)}.bar sub{position:absolute;left:0;right:0;top:22px;font-size:13px;color:var(--acc);line-height:1}
+</style></head><body><div class="wrap">
+<div class="bar"><span>Le Critique gourmand · solution 4</span><span id="cnt"></span></div>
+<div class="win">
+<h1>Puzzle 4 : le courrier gourmand</h1>
+<p class="cm">// Le mot noirci se révèle avec son nombre de lettres.</p>
+<div class="stage" id="stage"></div>
+<div class="story"><div class="st" id="st"></div><div id="sx"></div></div>
+<div class="codeRow"><span class="lab">CODE :</span><span id="arow" style="display:flex;gap:10px"></span></div>
+<div class="ctrl"><button id="bp">← Précédent</button><div class="dots" id="dots"></div><button id="bs">Fin ⏭</button><button class="main" id="bn">Suivant →</button></div>
+</div></div>
+<script>
+const D={"CODE": "9487", "steps": [{"title": "Le principe", "k": -1, "text": "Un article de critique gastronomique dont <b>quatre mots sont noircis</b>. Chaque mot vient du <b>menu du puzzle 3</b>. Le code, ce sont les <b>nombres de lettres</b> de ces mots.", "reveal": 0}, {"title": "Mot noirci 1 sur 4", "k": 0, "text": "Le velouté de potiron, relevé de [___] torréfiées…<br>Au menu : « Velouté de potiron aux <b>noisettes</b> ».<br>Mot : <b class='g'>noisettes</b> → <b class='g'>9</b> lettres.", "reveal": 1}, {"title": "Mot noirci 2 sur 4", "k": 1, "text": "Les tripes à la mode de [___]…<br>Au menu : « Tripes à la mode de <b>Caen</b> » (et la ville du restaurant).<br>Mot : <b class='g'>Caen</b> → <b class='g'>4</b> lettres.", "reveal": 2}, {"title": "Mot noirci 3 sur 4", "k": 2, "text": "…un jus au [___] que je boirais à la cuillère.<br>Au menu : « Filet de bœuf normand, sauce camembert : pommes grenailles, jus au <b>calvados</b> ».<br>Mot : <b class='g'>calvados</b> → <b class='g'>8</b> lettres.", "reveal": 3}, {"title": "Mot noirci 4 sur 4", "k": 3, "text": "…j'ai craqué pour le [___], surnommé « le colonel »…<br>Trois fromages au menu : Camembert, <b>Livarot</b> et Pont-l'Évêque. Le Livarot, avec ses cinq lanières de roseau, est « le colonel ».<br>Mot : <b class='g'>Livarot</b> → <b class='g'>7</b> lettres.", "reveal": 4}, {"title": "Le code", "k": 4, "text": "Nombres de lettres : noisettes <b class='g'>9</b> · Caen <b class='g'>4</b> · calvados <b class='g'>8</b> · Livarot <b class='g'>7</b> → code <b class='g'>9487</b>.", "reveal": 4}], "parts": ["Je poussais la porte du Grand Couvert sans grande conviction. Le velouté de potiron, relevé de ", " torréfiées, a balayé mes doutes. Les tripes à la mode de ", ", mijotées douze heures, ont fait taire la salle. Le filet de bœuf, lui, baigne dans un jus au ", " que je boirais à la cuillère. Au fromage, j'ai craqué pour le ", ", surnommé « le colonel » à cause de ses cinq lanières de roseau. Seule la teurgoule m'a laissé sur ma faim, un peu trop sage. Quatre étoiles tout de même : je reviendrai."], "ans": ["noisettes", "Caen", "calvados", "Livarot"]};const $=id=>document.getElementById(id);
+$('arow').innerHTML=[...D.CODE].map((_,i)=>`<div class="ab" id="d${i}"></div>`).join('');
+$('dots').innerHTML=D.steps.map((_,i)=>`<div class="dot" id="p${i}"></div>`).join('');
+let cur=0;
+const UI=D.ui||['← Précédent','Suivant →','Fin ⏭','étape','CODE :'];$('bp').textContent=UI[0];$('bn').textContent=UI[1];$('bs').textContent=UI[2];document.querySelector('.codeRow .lab').textContent=UI[4];if(!D.CODE)document.querySelector('.codeRow').style.display='none';
+
+let h='<div class="rv"><h3>LE COURRIER GOURMAND</h3><p>';D.parts.forEach((p,i)=>{h+=p+(i<4?`<span class="bar" id="b${i}"></span>`:'')});$('stage').innerHTML=h+'</p></div>';
+function render(s){for(let i=0;i<4;i++){const e=$('b'+i);const open=s.k===4||i<s.k||(i===s.k);e.className='bar'+(i===s.k?' f':'')+(open?' o':'');e.innerHTML=open?D.ans[i]+`<sub>${D.ans[i].length}</sub>`:''}}
+
+function go(n){
+  cur=Math.max(0,Math.min(D.steps.length-1,n));const s=D.steps[cur];
+  let rev=0;for(let i=0;i<=cur;i++)rev=Math.max(rev,D.steps[i].reveal||0);
+  [...D.CODE].forEach((d,i)=>{const a=$('d'+i);const on=i<rev;if(on&&!a.classList.contains('on')){a.textContent=d;a.className='ab on'}else if(!on){a.textContent='';a.className='ab'}});
+  render(s,cur);
+  $('st').textContent=s.title;$('sx').innerHTML=s.text;
+  D.steps.forEach((_,i)=>$('p'+i).className='dot'+(i<cur?' on':i===cur?' cur':''));
+  $('cnt').textContent=`${UI[3]} ${cur+1}/${D.steps.length}`;
+  $('bp').disabled=cur===0;$('bn').disabled=$('bs').disabled=cur===D.steps.length-1;
+}
+$('bn').onclick=()=>go(cur+1);$('bp').onclick=()=>go(cur-1);$('bs').onclick=()=>go(D.steps.length-1);
+document.onkeydown=e=>{if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();go(cur+1)}if(e.key==='ArrowLeft')go(cur-1)};
+go(0);
+</script></body></html>

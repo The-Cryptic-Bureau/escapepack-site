@@ -1,0 +1,75 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solution animée - Oncle, puzzle 4</title>
+<style>
+:root{--bg:#f3ece4;--panel:#fffaf3;--ink:#2a1a1a;--acc:#c8102e;--acc2:#f2b705;--line:#dccbbd;--cm:#8a6f66;--good:#2e7d32}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,serif;min-height:100vh}
+.wrap{max-width:960px;margin:0 auto;padding:12px}
+.bar{background:var(--acc);color:#fff;padding:8px 14px;border-radius:10px 10px 0 0;display:flex;justify-content:space-between;font-size:14px;font-family:Arial,sans-serif}
+.win{border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;padding:14px;background:var(--panel)}
+h1{font-size:21px;margin:0 0 4px;color:var(--acc)} .cm{color:var(--cm);font-size:13px;margin:0 0 10px;font-family:Arial,sans-serif}
+.stage{margin:6px 0}
+.story{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--bg);min-height:104px;font-size:16px;line-height:1.55}
+.story .st{color:var(--cm);font-size:12px;margin-bottom:3px;font-family:Arial,sans-serif}
+.story b.g,b.g{color:var(--good)} .story b.y,b.y{color:var(--acc)} .story b.r,b.r{color:#d33}
+.ctrl{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center;font-family:Arial,sans-serif}
+button{font:inherit;font-size:14px;padding:9px 14px;border-radius:8px;border:1px solid var(--acc);background:transparent;color:var(--acc);cursor:pointer}
+button.main{background:var(--acc);color:#fff;font-weight:bold}
+button:disabled{opacity:.3;cursor:default}
+.dots{display:flex;gap:4px;flex:1;justify-content:center;flex-wrap:wrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--line)} .dot.on{background:var(--acc)} .dot.cur{background:var(--ink);transform:scale(1.4)}
+.codeRow{display:flex;gap:10px;justify-content:center;margin-top:12px;align-items:center}
+.codeRow .lab{color:var(--cm);font-size:13px;font-family:Arial,sans-serif}
+.ab{width:46px;height:56px;border:2px solid var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:bold;color:var(--acc);background:var(--bg)}
+.ab.on{border-color:var(--acc);animation:pop .6s}
+@keyframes pop{0%{transform:scale(.3)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+.pop{animation:pop .5s}
+.mz{display:block;margin:auto;max-width:100%;height:auto}
+</style></head><body><div class="wrap">
+<div class="bar"><span>Le Grand Voyage Canadien · solution 4</span><span id="cnt"></span></div>
+<div class="win">
+<h1>Puzzle 4 : le labyrinthe</h1>
+<p class="cm">// Vert = le bon chemin. Rouge pointillé = impasse.</p>
+<div class="stage" id="stage"></div>
+<div class="story"><div class="st" id="st"></div><div id="sx"></div></div>
+<div class="codeRow"><span class="lab">CODE :</span><span id="arow" style="display:flex;gap:10px"></span></div>
+<div class="ctrl"><button id="bp">← Précédent</button><div class="dots" id="dots"></div><button id="bs">Fin ⏭</button><button class="main" id="bn">Suivant →</button></div>
+</div></div>
+<script>
+const D={"CODE": "9137", "steps": [{"title": "Le principe", "upTo": 0, "detour": null, "text": "On part de Vancouver (en haut à gauche) et on cherche Halifax (en bas à droite). Seuls les cercles du <b>bon chemin</b> comptent. Les cercles au fond d'une <b>impasse</b> sont des pièges.", "reveal": 0}, {"title": "Cercle 1 sur 4", "upTo": 14, "detour": null, "text": "Le bon chemin passe par un cercle : <b class='g'>9</b>. On le note.", "reveal": 1, "got": [3, 5]}, {"title": "Cercle 2 sur 4", "upTo": 29, "detour": null, "text": "Le bon chemin passe par un cercle : <b class='g'>1</b>. On le note.", "reveal": 2, "got": [11, 4]}, {"title": "Impasse !", "upTo": 43, "detour": [[8, 1], [8, 2], [7, 2], [7, 1], [7, 0], [8, 0], [9, 0], [9, 1], [10, 1], [10, 0], [11, 0], [12, 0], [13, 0], [13, 1], [13, 2], [14, 2], [14, 3], [14, 4], [14, 5]], "bad": [8, 1], "text": "Un embranchement mène au cercle <b class='r'>3</b>… mais le couloir se termine là, <b class='r'>cul-de-sac</b>. On revient en arrière : ce chiffre n'est pas sur le bon chemin, on ne le note pas.", "reveal": 2}, {"title": "Impasse !", "upTo": 43, "detour": [[12, 2], [12, 1], [11, 1], [11, 2], [10, 2], [9, 2], [8, 2], [7, 2], [7, 1], [7, 0], [8, 0], [9, 0], [9, 1], [10, 1], [10, 0], [11, 0], [12, 0], [13, 0], [13, 1], [13, 2], [14, 2], [14, 3], [14, 4], [14, 5]], "bad": [12, 2], "text": "Un embranchement mène au cercle <b class='r'>3</b>… mais le couloir se termine là, <b class='r'>cul-de-sac</b>. On revient en arrière : ce chiffre n'est pas sur le bon chemin, on ne le note pas.", "reveal": 2}, {"title": "Cercle 3 sur 4", "upTo": 43, "detour": null, "text": "Le bon chemin passe par un cercle : <b class='g'>3</b>. On le note.", "reveal": 3, "got": [14, 5]}, {"title": "Cercle 4 sur 4", "upTo": 58, "detour": null, "text": "Le bon chemin passe par un cercle : <b class='g'>7</b>. On le note.", "reveal": 4, "got": [9, 9]}, {"title": "Impasse !", "upTo": 62, "detour": [[0, 3], [0, 4], [0, 5], [0, 6], [0, 7], [0, 8], [0, 9], [0, 10], [0, 11], [0, 12], [1, 12], [1, 11], [1, 10], [1, 9], [2, 9], [2, 10], [3, 10], [4, 10], [4, 11], [3, 11], [3, 12], [4, 12], [5, 12], [6, 12], [6, 11], [7, 11], [7, 12], [8, 12]], "bad": [0, 3], "text": "Un embranchement mène au cercle <b class='r'>1</b>… mais le couloir se termine là, <b class='r'>cul-de-sac</b>. On revient en arrière : ce chiffre n'est pas sur le bon chemin, on ne le note pas.", "reveal": 4}, {"title": "Impasse !", "upTo": 62, "detour": [[10, 7], [11, 7], [12, 7], [12, 8], [11, 8], [10, 8], [9, 8], [9, 7], [8, 7], [8, 8], [7, 8], [7, 7], [7, 6], [6, 6], [5, 6], [5, 7], [5, 8], [5, 9], [4, 9], [4, 8], [4, 7], [3, 7], [2, 7], [2, 6], [1, 6], [1, 5], [1, 4], [0, 4], [0, 5], [0, 6], [0, 7], [0, 8], [0, 9], [0, 10], [0, 11], [0, 12], [1, 12], [1, 11], [1, 10], [1, 9], [2, 9], [2, 10], [3, 10], [4, 10], [4, 11], [3, 11], [3, 12], [4, 12], [5, 12], [6, 12], [6, 11], [7, 11], [7, 12], [8, 12]], "bad": [10, 7], "text": "Un embranchement mène au cercle <b class='r'>4</b>… mais le couloir se termine là, <b class='r'>cul-de-sac</b>. On revient en arrière : ce chiffre n'est pas sur le bon chemin, on ne le note pas.", "reveal": 4}, {"title": "Impasse !", "upTo": 62, "detour": [[6, 7], [6, 8], [6, 9], [6, 10], [7, 10], [7, 9], [7, 8], [7, 7], [7, 6], [6, 6], [5, 6], [5, 7], [5, 8], [5, 9], [4, 9], [4, 8], [4, 7], [3, 7], [2, 7], [2, 6], [1, 6], [1, 5], [1, 4], [0, 4], [0, 5], [0, 6], [0, 7], [0, 8], [0, 9], [0, 10], [0, 11], [0, 12], [1, 12], [1, 11], [1, 10], [1, 9], [2, 9], [2, 10], [3, 10], [4, 10], [4, 11], [3, 11], [3, 12], [4, 12], [5, 12], [6, 12], [6, 11], [7, 11], [7, 12], [8, 12]], "bad": [6, 7], "text": "Un embranchement mène au cercle <b class='r'>4</b>… mais le couloir se termine là, <b class='r'>cul-de-sac</b>. On revient en arrière : ce chiffre n'est pas sur le bon chemin, on ne le note pas.", "reveal": 4}, {"title": "Impasse !", "upTo": 69, "detour": [[12, 10], [13, 10]], "bad": [12, 10], "text": "Un embranchement mène au cercle <b class='r'>8</b>… mais le couloir se termine là, <b class='r'>cul-de-sac</b>. On revient en arrière : ce chiffre n'est pas sur le bon chemin, on ne le note pas.", "reveal": 4}, {"title": "Arrivée à Halifax", "upTo": 72, "detour": null, "text": "La sortie est atteinte. Chiffres notés dans l'ordre : <b class='g'>9 · 1 · 3 · 7</b> → code <b class='g'>9137</b>.", "reveal": 4}], "walls": [[0, 0, 1, 0], [1, 0, 2, 0], [2, 0, 3, 0], [3, 0, 4, 0], [3, 0, 3, 1], [4, 0, 5, 0], [5, 0, 6, 0], [6, 0, 7, 0], [7, 0, 8, 0], [8, 0, 9, 0], [9, 0, 10, 0], [10, 0, 11, 0], [11, 0, 12, 0], [12, 0, 13, 0], [13, 0, 13, 1], [0, 1, 1, 1], [0, 1, 0, 2], [1, 1, 2, 1], [2, 1, 2, 2], [3, 1, 4, 1], [4, 1, 4, 2], [5, 1, 6, 1], [6, 1, 7, 1], [7, 1, 8, 1], [7, 1, 7, 2], [8, 1, 9, 1], [9, 1, 10, 1], [9, 1, 9, 2], [10, 1, 11, 1], [11, 1, 12, 1], [13, 1, 13, 2], [0, 2, 0, 3], [1, 2, 2, 2], [2, 2, 3, 2], [2, 2, 2, 3], [4, 2, 5, 2], [4, 2, 4, 3], [5, 2, 6, 2], [7, 2, 8, 2], [8, 2, 8, 3], [9, 2, 9, 3], [10, 2, 11, 2], [11, 2, 12, 2], [11, 2, 11, 3], [13, 2, 13, 3], [0, 3, 1, 3], [0, 3, 0, 4], [2, 3, 2, 4], [3, 3, 4, 3], [3, 3, 3, 4], [4, 3, 5, 3], [5, 3, 6, 3], [6, 3, 7, 3], [6, 3, 6, 4], [7, 3, 7, 4], [8, 3, 8, 4], [9, 3, 10, 3], [10, 3, 10, 4], [11, 3, 12, 3], [11, 3, 11, 4], [12, 3, 13, 3], [13, 3, 13, 4], [0, 4, 0, 5], [1, 4, 2, 4], [2, 4, 2, 5], [3, 4, 3, 5], [4, 4, 5, 4], [4, 4, 4, 5], [6, 4, 6, 5], [7, 4, 7, 5], [8, 4, 9, 4], [10, 4, 10, 5], [12, 4, 12, 5], [13, 4, 13, 5], [0, 5, 1, 5], [0, 5, 0, 6], [2, 5, 2, 6], [4, 5, 4, 6], [5, 5, 6, 5], [5, 5, 5, 6], [6, 5, 6, 6], [7, 5, 8, 5], [8, 5, 9, 5], [10, 5, 11, 5], [10, 5, 10, 6], [11, 5, 12, 5], [12, 5, 12, 6], [13, 5, 13, 6], [0, 6, 0, 7], [1, 6, 2, 6], [2, 6, 3, 6], [3, 6, 4, 6], [3, 6, 3, 7], [5, 6, 5, 7], [7, 6, 8, 6], [7, 6, 7, 7], [8, 6, 9, 6], [9, 6, 10, 6], [11, 6, 12, 6], [11, 6, 11, 7], [13, 6, 13, 7], [0, 7, 1, 7], [0, 7, 0, 8], [1, 7, 2, 7], [3, 7, 3, 8], [4, 7, 5, 7], [5, 7, 6, 7], [6, 7, 6, 8], [7, 7, 8, 7], [8, 7, 9, 7], [9, 7, 10, 7], [11, 7, 11, 8], [12, 7, 13, 7], [13, 7, 13, 8], [0, 8, 0, 9], [1, 8, 2, 8], [1, 8, 1, 9], [3, 8, 4, 8], [3, 8, 3, 9], [4, 8, 5, 8], [5, 8, 5, 9], [6, 8, 7, 8], [7, 8, 8, 8], [7, 8, 7, 9], [9, 8, 10, 8], [9, 8, 9, 9], [10, 8, 11, 8], [11, 8, 12, 8], [13, 8, 13, 9], [0, 9, 0, 10], [1, 9, 2, 9], [2, 9, 2, 10], [3, 9, 3, 10], [4, 9, 4, 10], [5, 9, 6, 9], [6, 9, 6, 10], [7, 9, 7, 10], [8, 9, 9, 9], [9, 9, 9, 10], [10, 9, 11, 9], [11, 9, 12, 9], [12, 9, 12, 10], [13, 9, 13, 10], [0, 10, 1, 10], [0, 10, 0, 11], [2, 10, 2, 11], [3, 10, 3, 11], [4, 10, 4, 11], [5, 10, 5, 11], [6, 10, 6, 11], [7, 10, 8, 10], [7, 10, 7, 11], [8, 10, 8, 11], [9, 10, 10, 10], [9, 10, 9, 11], [10, 10, 11, 10], [11, 10, 11, 11], [12, 10, 12, 11], [13, 10, 13, 11], [0, 11, 0, 12], [1, 11, 2, 11], [1, 11, 1, 12], [3, 11, 3, 12], [4, 11, 4, 12], [5, 11, 6, 11], [7, 11, 7, 12], [8, 11, 8, 12], [9, 11, 9, 12], [10, 11, 10, 12], [12, 11, 12, 12], [13, 11, 13, 12], [0, 12, 0, 13], [1, 12, 1, 13], [2, 12, 3, 12], [3, 12, 3, 13], [4, 12, 5, 12], [4, 12, 4, 13], [5, 12, 6, 12], [6, 12, 7, 12], [6, 12, 6, 13], [7, 12, 7, 13], [9, 12, 9, 13], [10, 12, 11, 12], [10, 12, 10, 13], [11, 12, 12, 12], [11, 12, 11, 13], [13, 12, 13, 13], [0, 13, 0, 14], [1, 13, 2, 13], [2, 13, 3, 13], [3, 13, 3, 14], [5, 13, 5, 14], [6, 13, 6, 14], [8, 13, 9, 13], [8, 13, 8, 14], [10, 13, 10, 14], [12, 13, 13, 13], [12, 13, 12, 14], [13, 13, 13, 14], [0, 14, 0, 15], [0, 15, 1, 15], [1, 14, 2, 14], [1, 15, 2, 15], [2, 14, 2, 15], [2, 15, 3, 15], [3, 14, 4, 14], [3, 15, 4, 15], [4, 14, 5, 14], [4, 15, 5, 15], [5, 15, 6, 15], [6, 14, 7, 14], [6, 15, 7, 15], [7, 14, 8, 14], [7, 15, 8, 15], [8, 15, 9, 15], [9, 14, 10, 14], [9, 14, 9, 15], [9, 15, 10, 15], [10, 15, 11, 15], [11, 14, 12, 14], [11, 15, 12, 15], [12, 15, 13, 15]], "path": [[0, 0], [0, 1], [0, 2], [1, 2], [1, 3], [2, 3], [2, 2], [3, 2], [4, 2], [5, 2], [5, 3], [4, 3], [3, 3], [3, 4], [3, 5], [4, 5], [4, 4], [5, 4], [6, 4], [6, 3], [7, 3], [7, 4], [7, 5], [8, 5], [8, 6], [9, 6], [10, 6], [11, 6], [11, 5], [11, 4], [10, 4], [9, 4], [8, 4], [8, 3], [9, 3], [10, 3], [11, 3], [12, 3], [13, 3], [13, 4], [12, 4], [12, 5], [13, 5], [14, 5], [14, 6], [14, 7], [14, 8], [13, 8], [13, 9], [12, 9], [11, 9], [10, 9], [10, 10], [11, 10], [11, 11], [10, 11], [9, 11], [9, 10], [9, 9], [8, 9], [8, 10], [8, 11], [8, 12], [9, 12], [10, 12], [11, 12], [12, 12], [12, 11], [13, 11], [13, 10], [14, 10], [14, 11], [14, 12]], "circles": [{"cell": [3, 5], "v": 9}, {"cell": [11, 4], "v": 1}, {"cell": [14, 5], "v": 3}, {"cell": [9, 9], "v": 7}, {"cell": [0, 3], "v": 1}, {"cell": [10, 7], "v": 4}, {"cell": [8, 1], "v": 3}, {"cell": [12, 10], "v": 8}, {"cell": [12, 2], "v": 3}, {"cell": [6, 7], "v": 4}], "mr": 15, "mc": 13};const $=id=>document.getElementById(id);
+$('arow').innerHTML=[...D.CODE].map((_,i)=>`<div class="ab" id="d${i}"></div>`).join('');
+$('dots').innerHTML=D.steps.map((_,i)=>`<div class="dot" id="p${i}"></div>`).join('');
+let cur=0;
+const UI=D.ui||['← Précédent','Suivant →','Fin ⏭','étape','CODE :'];$('bp').textContent=UI[0];$('bn').textContent=UI[1];$('bs').textContent=UI[2];document.querySelector('.codeRow .lab').textContent=UI[4];if(!D.CODE)document.querySelector('.codeRow').style.display='none';
+
+const CS=28;const NC=D.mc,NR=D.mr;
+$('stage').innerHTML=`<svg class="mz" id="mz" viewBox="-80 -22 ${NC*CS+170} ${NR*CS+44}" width="${NC*CS+170}"></svg>`;
+const P=(c,r)=>[c*CS+CS/2,r*CS+CS/2];
+function render(s,cur){let o='';
+ o+=D.walls.map(w=>`<line x1="${w[0]*CS}" y1="${w[1]*CS}" x2="${w[2]*CS}" y2="${w[3]*CS}" stroke="#2a1a1a" stroke-width="2.2" stroke-linecap="round"/>`).join('');
+ o+=`<text x="-6" y="${CS/2+4}" text-anchor="end" font-size="12" font-weight="bold" fill="#c8102e">Vancouver</text><text x="${NC*CS+6}" y="${NR*CS-CS/2+4}" font-size="12" font-weight="bold" fill="#c8102e">Halifax</text>`;
+ D.steps.forEach((st,i)=>{if(i<cur&&st.detour)o+=`<polyline points="${st.detour.map(([r,c])=>P(c,r).join(',')).join(' ')}" fill="none" stroke="#999" stroke-width="3" stroke-dasharray="4 4" opacity=".7"/>`});
+ if(s.detour)o+=`<polyline points="${s.detour.map(([r,c])=>P(c,r).join(',')).join(' ')}" fill="none" stroke="#d33" stroke-width="4" stroke-dasharray="6 4"/>`;
+ const pts=D.path.slice(0,s.upTo+1).map(([r,c])=>P(c,r).join(',')).join(' ');
+ o+=`<polyline points="${pts}" fill="none" stroke="#2e7d32" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+ const gotSet=new Set();D.steps.forEach((st,i)=>{if(i<=cur&&st.got)gotSet.add(st.got.join('_'))});
+ const badSet=new Set();D.steps.forEach((st,i)=>{if(i<=cur&&st.bad)badSet.add(st.bad.join('_'))});
+ D.circles.forEach(c=>{const [x,y]=P(c.cell[1],c.cell[0]);const k=c.cell.join('_');const col=gotSet.has(k)?'#2e7d32':badSet.has(k)?'#d33':'#fff';
+  o+=`<circle cx="${x}" cy="${y}" r="9.5" fill="${col}" stroke="#2a1a1a" stroke-width="1.4"/><text x="${x}" y="${y+4.5}" text-anchor="middle" font-size="13" font-weight="bold" fill="${gotSet.has(k)||badSet.has(k)?'#fff':'#2a1a1a'}">${c.v}</text>`});
+ $('mz').innerHTML=o}
+
+function go(n){
+  cur=Math.max(0,Math.min(D.steps.length-1,n));const s=D.steps[cur];
+  let rev=0;for(let i=0;i<=cur;i++)rev=Math.max(rev,D.steps[i].reveal||0);
+  [...D.CODE].forEach((d,i)=>{const a=$('d'+i);const on=i<rev;if(on&&!a.classList.contains('on')){a.textContent=d;a.className='ab on'}else if(!on){a.textContent='';a.className='ab'}});
+  render(s,cur);
+  $('st').textContent=s.title;$('sx').innerHTML=s.text;
+  D.steps.forEach((_,i)=>$('p'+i).className='dot'+(i<cur?' on':i===cur?' cur':''));
+  $('cnt').textContent=`${UI[3]} ${cur+1}/${D.steps.length}`;
+  $('bp').disabled=cur===0;$('bn').disabled=$('bs').disabled=cur===D.steps.length-1;
+}
+$('bn').onclick=()=>go(cur+1);$('bp').onclick=()=>go(cur-1);$('bs').onclick=()=>go(D.steps.length-1);
+document.onkeydown=e=>{if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();go(cur+1)}if(e.key==='ArrowLeft')go(cur-1)};
+go(0);
+</script></body></html>

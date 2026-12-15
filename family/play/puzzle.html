@@ -1,0 +1,20 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Énigme</title>
+<style>:root{--bg:#f6f1e7;--ink:#222;--mute:#666;--line:#d9d0bd}*{box-sizing:border-box}body{margin:0;padding:12px;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;max-width:760px;margin-inline:auto}h1{font-size:1.3rem;margin:4px 0 2px}.sub{color:var(--mute);font-size:.85rem;margin-bottom:12px}a{color:#1b3a8a}.im{display:block;width:100%;border:1px solid var(--line);border-radius:8px;margin:8px 0;background:#fff}.box{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0}input{font:700 1.4rem ui-monospace,monospace;letter-spacing:.3em;width:9em;text-align:center;padding:6px;border:2px solid var(--line);border-radius:8px}button,.btn{font:inherit;padding:9px 14px;border-radius:8px;border:1px solid #333;background:#222;color:#fff;cursor:pointer;text-decoration:none;display:inline-block}.btn.l{background:#fff;color:#222}#msg{margin-top:8px;font-weight:600;min-height:1.4em}.ok{color:#1a7a3a}.no{color:#b00}nav{display:flex;justify-content:space-between;margin-top:14px}</style></head><body>
+<a href="./">← Toutes les énigmes</a><h1 id="t"></h1><div class="sub" id="w"></div><div id="ims"></div>
+<div class="box" id="cb"><b>Code trouvé ?</b><br><br><input id="c" inputmode="numeric" autocomplete="off"> <button id="go">Vérifier</button><div id="msg"></div></div>
+<div class="box"><b>Besoin d'aide ?</b> <a href="../">Indices</a> (le plus petit coup de pouce d'abord).<br><br><button class="btn l" id="sb">Voir la solution animée (spoiler)</button><div id="sl" style="margin-top:8px"></div></div>
+<nav><a id="pv" href="#"></a><a id="nx" href="#"></a></nav>
+<script src="data.js"></script><script>
+const id=new URLSearchParams(location.search).get('id'),p=PUZ[id];const $=x=>document.getElementById(x);
+if(!p){document.body.innerHTML='<p>Énigme introuvable. <a href="./">Retour</a></p>'}else{
+$('t').textContent=p.title;if(p.game){$('ims').insertAdjacentHTML('beforebegin','<p><a class="btn" style="background:#8b1e3f" href="'+p.game+'">▶ Jouer en ligne</a> <span class="sub">ou résous la feuille ci-dessous</span></p>')}$('w').textContent=p.who+' · '+p.intro;document.title=p.title;
+$('ims').innerHTML=p.imgs.map(f=>`<a href="img/${f}" target="_blank"><img class="im" src="img/${f}" alt=""></a>`).join('');
+const i=ORDER.indexOf(id);if(i>0)$('pv').href='puzzle.html?id='+ORDER[i-1],$('pv').textContent='← '+PUZ[ORDER[i-1]].title;if(i<ORDER.length-1)$('nx').href='puzzle.html?id='+ORDER[i+1],$('nx').textContent=PUZ[ORDER[i+1]].title+' →';
+if(!p.h)$('cb').style.display='none';
+async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+$('c').maxLength=p.n;
+async function chk(){const v=$('c').value.trim();const m=$('msg');if(v.length!==p.n){m.className='no';m.textContent='Le code a '+p.n+' chiffres.';return}
+ m.className=(await sha(v))===p.h?'ok':'no';m.textContent=m.className==='ok'?'Bravo ! Ce code ouvre l\'enveloppe suivante.':'Pas tout à fait. Regarde encore.'}
+$('go').onclick=chk;$('c').onkeydown=e=>{if(e.key==='Enter')chk()};
+$('sb').onclick=()=>{$('sl').innerHTML='<a class="btn" href="'+p.sol+'">Ouvrir la solution animée</a>';$('sb').style.display='none'}}
+</script></body></html>

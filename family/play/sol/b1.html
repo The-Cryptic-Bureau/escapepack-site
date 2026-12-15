@@ -1,0 +1,108 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solution animée - Énigme 01</title>
+<style>
+:root{--bg:#0e1a12;--panel:#14261a;--ink:#d8f5de;--g:#7CFC9a;--r:#ff6b6b;--y:#ffd86b;--cm:#6f9a78;--line:#2a4a33}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Courier New",monospace;min-height:100vh}
+.wrap{max-width:900px;margin:0 auto;padding:12px}
+.bar{background:#000;color:var(--g);padding:8px 14px;border-radius:8px 8px 0 0;display:flex;justify-content:space-between;font-size:14px}
+.win{border:1px solid var(--line);border-top:0;border-radius:0 0 8px 8px;padding:14px;background:var(--panel)}
+h1{font-size:20px;margin:0 0 4px;color:var(--g)} .cm{color:var(--cm);font-size:13px;margin:0 0 12px}
+.msg{background:#000;border-radius:8px;padding:12px 8px;margin-bottom:12px}
+.line{display:flex;gap:18px;justify-content:center;flex-wrap:wrap}
+.word{display:flex;gap:4px}
+.ch{width:34px;height:42px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:bold;border-radius:6px;transition:.3s}
+.top .ch{color:var(--g);border:1px solid #2a4a33}
+.top .ch.cur{background:var(--y);color:#2a1e00;border-color:var(--y);transform:scale(1.18);box-shadow:0 0 14px var(--y)}
+.top .ch.done{color:#6f9a78}
+.bot .ch{color:#04210d;border:1px dashed var(--line);margin-top:6px;color:var(--ink)}
+.bot .ch.got{background:var(--g);color:#04210d;border:1px solid var(--g);animation:pop .5s}
+@keyframes pop{0%{transform:scale(.4) translateY(-14px)}60%{transform:scale(1.2)}100%{transform:scale(1)}}
+.nums{display:flex;gap:18px;justify-content:center;margin-top:10px;flex-wrap:wrap;min-height:28px}
+.n{font-size:20px;font-weight:bold;color:var(--g);width:calc(var(--w)*38px);text-align:center;animation:pop .5s}
+.strip{display:grid;grid-template-columns:repeat(13,1fr);gap:3px;margin-bottom:3px}
+.cell{border:1px solid var(--line);border-radius:5px;text-align:center;padding:5px 0;font-size:16px;font-weight:bold;transition:.3s}
+.cell.q{color:var(--ink);background:#1b3324}
+.cell.a{min-height:34px;font-size:18px;line-height:24px;border-style:dashed;color:var(--g);background:#0f1f15}
+.cell.a.filled{border-style:solid;animation:pop .6s}
+.cell.hl{background:var(--y)!important;color:#2a1e00!important;border-color:var(--y)!important;box-shadow:0 0 12px var(--y)}
+.cell.hl2{background:var(--g)!important;color:#04210d!important;border-color:var(--g)!important;box-shadow:0 0 12px var(--g)}
+.story{margin-top:12px;border:1px solid var(--line);border-radius:8px;padding:10px 14px;background:#0f1f15;min-height:96px;font-size:15px;line-height:1.55}
+.story .st{color:var(--cm);font-size:12px;margin-bottom:3px}
+.story b.g{color:var(--g)} .story b.y{color:var(--y)}
+.ctrl{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center}
+button{font:inherit;font-size:14px;padding:9px 14px;border-radius:8px;border:1px solid var(--g);background:transparent;color:var(--g);cursor:pointer}
+button.main{background:var(--g);color:#04210d;font-weight:bold}
+button:disabled{opacity:.3;cursor:default}
+.dots{display:flex;gap:4px;flex:1;justify-content:center;flex-wrap:wrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--line)} .dot.on{background:var(--g)} .dot.cur{background:#fff;transform:scale(1.4)}
+.answer{margin-top:12px;text-align:center}
+.row{display:flex;gap:10px;justify-content:center}
+.ab{width:48px;height:58px;border:2px solid var(--line);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:bold;color:var(--g);background:#0f1f15}
+.ab.on{border-color:var(--g);animation:pop .6s}
+.ok{margin-top:8px;color:var(--g);min-height:22px}
+</style></head><body><div class="wrap">
+<div class="bar"><span>solution_01.sh</span><span id="cnt"></span></div>
+<div class="win">
+<h1>Énigme 01 : le miroir d'Atbash</h1>
+<p class="cm">// Appuie sur Suivant (ou →). « Mot suivant » saute un mot entier.</p>
+<div class="msg"><div class="line top" id="top"></div><div class="line bot" id="bot"></div><div class="nums" id="nums"></div></div>
+<div id="strip"></div>
+<div class="story"><div class="st" id="st"></div><div id="sx"></div></div>
+<div class="answer"><div class="row" id="arow"></div><div class="ok" id="ok"></div></div>
+<div class="ctrl"><button id="bp">← Précédent</button><div class="dots" id="dots"></div><button id="bw">Mot suivant ⏭</button><button class="main" id="bn">Suivant →</button></div>
+</div></div>
+<script>
+const D={"CIPHER": "FM JFZGIV HVKG HRC", "PLAIN": "UN QUATRE SEPT SIX", "CODE": "1476", "NUM": [1, 4, 7, 6], "steps": [{"kind": "intro", "title": "Le message codé", "text": "Voici le message de l'enveloppe, et le tableau de la feuille : deux lignes d'alphabet, avec des cases vides dessous. Seule la ligne de code est brouillée. Pour la lire, il faut remplir le tableau."}, {"kind": "hint", "title": "L'indice : « A ↔ ? »", "text": "La flèche ↔ marche dans les deux sens, comme un <b>miroir</b>. L'alphabet commence par <b>A</b> et finit par <b>Z</b> : ils se font face. Et <b>B</b> face à <b>Y</b>, <b>C</b> face à <b>X</b>… on retourne l'alphabet."}, {"kind": "fill", "title": "On remplit le tableau", "text": "Sous chaque lettre, on écrit son reflet : <b>A ↔ Z</b>, <b>B ↔ Y</b>, <b>C ↔ X</b>… jusqu'à <b>M ↔ N</b>. La deuxième ligne se remplit à l'envers : <b>N ↔ M</b>, … <b>Z ↔ A</b>. Le tableau est un dictionnaire de décodage."}, {"kind": "letter", "word": 0, "idx": 0, "c": "F", "p": "U", "last": false, "title": "Mot 1 sur 4 · lettre 1/2", "text": "Lettre <b class='y'>F</b> : c'est la 6<sup>e</sup> lettre. En miroir, 27 − 6 = 21 : la 21<sup>e</sup> lettre est <b class='g'>U</b>. Dans le tableau : F ↔ U."}, {"kind": "letter", "word": 0, "idx": 1, "c": "M", "p": "N", "last": true, "title": "Mot 1 sur 4 · lettre 2/2", "text": "Lettre <b class='y'>M</b> : c'est la 13<sup>e</sup> lettre. En miroir, 27 − 13 = 14 : la 14<sup>e</sup> lettre est <b class='g'>N</b>. Dans le tableau : M ↔ N.<br>Mot complet : <b class='g'>UN</b> = le chiffre <b class='g'>1</b>."}, {"kind": "letter", "word": 1, "idx": 0, "c": "J", "p": "Q", "last": false, "title": "Mot 2 sur 4 · lettre 1/6", "text": "Lettre <b class='y'>J</b> : c'est la 10<sup>e</sup> lettre. En miroir, 27 − 10 = 17 : la 17<sup>e</sup> lettre est <b class='g'>Q</b>. Dans le tableau : J ↔ Q."}, {"kind": "letter", "word": 1, "idx": 1, "c": "F", "p": "U", "last": false, "title": "Mot 2 sur 4 · lettre 2/6", "text": "Lettre <b class='y'>F</b> : c'est la 6<sup>e</sup> lettre. En miroir, 27 − 6 = 21 : la 21<sup>e</sup> lettre est <b class='g'>U</b>. Dans le tableau : F ↔ U."}, {"kind": "letter", "word": 1, "idx": 2, "c": "Z", "p": "A", "last": false, "title": "Mot 2 sur 4 · lettre 3/6", "text": "Lettre <b class='y'>Z</b> : c'est la 26<sup>e</sup> lettre. En miroir, 27 − 26 = 1 : la 1<sup>e</sup> lettre est <b class='g'>A</b>. Dans le tableau : Z ↔ A."}, {"kind": "letter", "word": 1, "idx": 3, "c": "G", "p": "T", "last": false, "title": "Mot 2 sur 4 · lettre 4/6", "text": "Lettre <b class='y'>G</b> : c'est la 7<sup>e</sup> lettre. En miroir, 27 − 7 = 20 : la 20<sup>e</sup> lettre est <b class='g'>T</b>. Dans le tableau : G ↔ T."}, {"kind": "letter", "word": 1, "idx": 4, "c": "I", "p": "R", "last": false, "title": "Mot 2 sur 4 · lettre 5/6", "text": "Lettre <b class='y'>I</b> : c'est la 9<sup>e</sup> lettre. En miroir, 27 − 9 = 18 : la 18<sup>e</sup> lettre est <b class='g'>R</b>. Dans le tableau : I ↔ R."}, {"kind": "letter", "word": 1, "idx": 5, "c": "V", "p": "E", "last": true, "title": "Mot 2 sur 4 · lettre 6/6", "text": "Lettre <b class='y'>V</b> : c'est la 22<sup>e</sup> lettre. En miroir, 27 − 22 = 5 : la 5<sup>e</sup> lettre est <b class='g'>E</b>. Dans le tableau : V ↔ E.<br>Mot complet : <b class='g'>QUATRE</b> = le chiffre <b class='g'>4</b>."}, {"kind": "letter", "word": 2, "idx": 0, "c": "H", "p": "S", "last": false, "title": "Mot 3 sur 4 · lettre 1/4", "text": "Lettre <b class='y'>H</b> : c'est la 8<sup>e</sup> lettre. En miroir, 27 − 8 = 19 : la 19<sup>e</sup> lettre est <b class='g'>S</b>. Dans le tableau : H ↔ S."}, {"kind": "letter", "word": 2, "idx": 1, "c": "V", "p": "E", "last": false, "title": "Mot 3 sur 4 · lettre 2/4", "text": "Lettre <b class='y'>V</b> : c'est la 22<sup>e</sup> lettre. En miroir, 27 − 22 = 5 : la 5<sup>e</sup> lettre est <b class='g'>E</b>. Dans le tableau : V ↔ E."}, {"kind": "letter", "word": 2, "idx": 2, "c": "K", "p": "P", "last": false, "title": "Mot 3 sur 4 · lettre 3/4", "text": "Lettre <b class='y'>K</b> : c'est la 11<sup>e</sup> lettre. En miroir, 27 − 11 = 16 : la 16<sup>e</sup> lettre est <b class='g'>P</b>. Dans le tableau : K ↔ P."}, {"kind": "letter", "word": 2, "idx": 3, "c": "G", "p": "T", "last": true, "title": "Mot 3 sur 4 · lettre 4/4", "text": "Lettre <b class='y'>G</b> : c'est la 7<sup>e</sup> lettre. En miroir, 27 − 7 = 20 : la 20<sup>e</sup> lettre est <b class='g'>T</b>. Dans le tableau : G ↔ T.<br>Mot complet : <b class='g'>SEPT</b> = le chiffre <b class='g'>7</b>."}, {"kind": "letter", "word": 3, "idx": 0, "c": "H", "p": "S", "last": false, "title": "Mot 4 sur 4 · lettre 1/3", "text": "Lettre <b class='y'>H</b> : c'est la 8<sup>e</sup> lettre. En miroir, 27 − 8 = 19 : la 19<sup>e</sup> lettre est <b class='g'>S</b>. Dans le tableau : H ↔ S."}, {"kind": "letter", "word": 3, "idx": 1, "c": "R", "p": "I", "last": false, "title": "Mot 4 sur 4 · lettre 2/3", "text": "Lettre <b class='y'>R</b> : c'est la 18<sup>e</sup> lettre. En miroir, 27 − 18 = 9 : la 9<sup>e</sup> lettre est <b class='g'>I</b>. Dans le tableau : R ↔ I."}, {"kind": "letter", "word": 3, "idx": 2, "c": "C", "p": "X", "last": true, "title": "Mot 4 sur 4 · lettre 3/3", "text": "Lettre <b class='y'>C</b> : c'est la 3<sup>e</sup> lettre. En miroir, 27 − 3 = 24 : la 24<sup>e</sup> lettre est <b class='g'>X</b>. Dans le tableau : C ↔ X.<br>Mot complet : <b class='g'>SIX</b> = le chiffre <b class='g'>6</b>."}, {"kind": "end", "title": "Lecture finale", "text": "Le message dit : <b class='g'>UN QUATRE SEPT SIX</b>. Ce sont des chiffres écrits en toutes lettres : UN = <b class='g'>1</b> · QUATRE = <b class='g'>4</b> · SEPT = <b class='g'>7</b> · SIX = <b class='g'>6</b>.<br>Le code est <b class='g'>1476</b>."}]};
+const $=id=>document.getElementById(id);
+const A='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const mir=ch=>A[25-A.indexOf(ch)];
+const cw=D.CIPHER.split(' '),pw=D.PLAIN.split(' ');
+$('top').innerHTML=cw.map((w,i)=>`<div class="word">${[...w].map((c,j)=>`<div class="ch" id="t${i}_${j}">${c}</div>`).join('')}</div>`).join('');
+$('bot').innerHTML=cw.map((w,i)=>`<div class="word">${[...w].map((c,j)=>`<div class="ch" id="b${i}_${j}">·</div>`).join('')}</div>`).join('');
+$('nums').innerHTML=cw.map((w,i)=>`<div class="n" id="n${i}" style="--w:${w.length}"></div>`).join('');
+let sh='';
+for(const row of [[0,13],[13,26]]){
+  sh+='<div class="strip">'+[...A.slice(row[0],row[1])].map(l=>`<div class="cell q" id="q${l}">${l}</div>`).join('')+'</div>';
+  sh+='<div class="strip">'+[...A.slice(row[0],row[1])].map(l=>`<div class="cell a" id="a${l}"></div>`).join('')+'</div>';
+}
+$('strip').innerHTML=sh;
+$('arow').innerHTML=[...D.CODE].map((_,i)=>`<div class="ab" id="d${i}"></div>`).join('');
+$('dots').innerHTML=D.steps.map((_,i)=>`<div class="dot" id="p${i}"></div>`).join('');
+let cur=0;
+const fillIdx=D.steps.findIndex(s=>s.kind==='fill');
+function go(n){
+  cur=Math.max(0,Math.min(D.steps.length-1,n));
+  const s=D.steps[cur];
+  // strip
+  const filled=cur>=fillIdx;
+  [...A].forEach(l=>{const a=$('a'+l);a.textContent=filled?mir(l):'';a.className='cell a'+(filled?' filled':'');$('q'+l).className='cell q'});
+  if(s.kind==='hint'){['A','Z'].forEach(l=>$('q'+l).classList.add('hl'));$('a'+'A').textContent='?';$('aZ').textContent='?'}
+  // message
+  const letters=[];D.steps.forEach((st,i)=>{if(st.kind==='letter')letters.push([i,st])});
+  cw.forEach((w,i)=>[...w].forEach((c,j)=>{
+    const t=$('t'+i+'_'+j),b=$('b'+i+'_'+j);
+    const li=letters.find(x=>x[1].word===i&&x[1].idx===j);
+    const k=li[0];
+    t.className='ch'+(k===cur?' cur':k<cur?' done':'');
+    if(k<=cur){b.textContent=pw[i][j];b.className='ch got'+'';if(k<cur)b.style.animation='none';else b.style.animation=''}else{b.textContent='·';b.className='ch';b.style.animation=''}
+  }));
+  if(s.kind==='letter'){$('q'+s.c).classList.add('hl');$('a'+s.c).classList.add('hl2');$('q'+s.p).classList.add('hl2')}
+  // numbers
+  cw.forEach((w,i)=>{const lw=letters.filter(x=>x[1].word===i&&x[1].last)[0][0];$('n'+i).textContent=(lw<=cur)?D.NUM[i]:''});
+  // code boxes
+  [...D.CODE].forEach((d,i)=>{const lw=letters.filter(x=>x[1].word===i&&x[1].last)[0][0];const on=lw<=cur;const a=$('d'+i);a.textContent=on?d:'';a.className='ab'+(on?' on':'')});
+  $('st').textContent=s.title;$('sx').innerHTML=s.text;
+  $('ok').textContent=(s.kind==='end')?'Code : '+D.CODE+'  →  ouvre l\'enveloppe suivante':'';
+  D.steps.forEach((_,i)=>$('p'+i).className='dot'+(i<cur?' on':i===cur?' cur':''));
+  $('cnt').textContent=`étape ${cur+1}/${D.steps.length}`;
+  $('bp').disabled=cur===0;$('bn').disabled=$('bw').disabled=cur===D.steps.length-1;
+}
+$('bn').onclick=()=>go(cur+1);$('bp').onclick=()=>go(cur-1);
+$('bw').onclick=()=>{const s=D.steps[cur];
+  if(s.kind!=='letter'){go(cur+1);return}
+  let n=cur+1;while(n<D.steps.length-1&&D.steps[n].kind==='letter'&&!D.steps[n].last)n++;go(n)};
+document.onkeydown=e=>{if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();go(cur+1)}if(e.key==='ArrowLeft')go(cur-1)};
+go(0);
+</script></body></html>

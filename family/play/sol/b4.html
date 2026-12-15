@@ -1,0 +1,154 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solution animée - Énigme 04</title>
+<style>
+:root{--bg:#0e1a12;--panel:#14261a;--ink:#d8f5de;--g:#7CFC9a;--r:#ff6b6b;--y:#ffd86b;--cm:#6f9a78;--line:#2a4a33;--c:min(11.5vw,56px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Courier New",monospace;min-height:100vh}
+.wrap{max-width:980px;margin:0 auto;padding:12px}
+.bar{background:#000;color:var(--g);padding:8px 14px;border-radius:8px 8px 0 0;display:flex;justify-content:space-between;font-size:14px}
+.win{border:1px solid var(--line);border-top:0;border-radius:0 0 8px 8px;padding:14px;background:var(--panel)}
+h1{font-size:20px;margin:0 0 4px;color:var(--g)} .cm{color:var(--cm);font-size:13px;margin:0 0 12px}
+.cols{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:820px){.cols{grid-template-columns:auto 1fr}}
+.board{position:relative;width:calc(var(--c)*6 + 4px);height:calc(var(--c)*6 + 4px);border:2px solid var(--g);border-radius:4px;margin:0 auto;background:#0f1f15}
+.cell{position:absolute;width:var(--c);height:var(--c);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:calc(var(--c)*.4);font-weight:bold;color:#6f9a78}
+.cell.wall{background:repeating-linear-gradient(45deg,#2f5236,#2f5236 5px,#1a3322 5px,#1a3322 10px)}
+.cell.hit{background:#ffd86b33;color:var(--y);border-color:var(--y);box-shadow:0 0 12px var(--y)}
+.cell.vis{background:#7cfc9a1c}
+.trail{position:absolute;left:0;top:0;pointer-events:none}
+.robot,.ghost{position:absolute;width:var(--c);height:var(--c);display:flex;align-items:center;justify-content:center;transition:left .35s,top .35s}
+.robot svg{width:78%;height:78%}
+.ghost{opacity:.55}
+.ghost svg{width:62%;height:62%}
+.robot.shake{animation:shake .4s}
+@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.cell.read{animation:readp .9s;color:#04210d;background:var(--g)}
+@keyframes readp{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+.prog .ln{padding:7px 10px;margin-bottom:7px;border:1px dashed var(--line);border-radius:6px;transition:.3s;color:#7fa588}
+.prog .ln.now{border-style:solid;border-color:var(--g);color:var(--ink);background:#1a3322}
+.prog .ln.done{color:var(--ink);border-style:solid;border-color:#3a6b48}
+.ln .t{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:bold}
+.ln .res{color:var(--g);min-width:92px;text-align:right}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.chip{width:28px;height:28px;border:1px solid var(--line);border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:16px;color:#7fa588}
+.chip.past{color:var(--ink);border-color:#3a6b48}
+.chip.cur{background:var(--g);color:#04210d;border-color:var(--g);transform:scale(1.15)}
+.chip.bad{background:var(--y);color:#2a1e00;border-color:var(--y)}
+.story{margin-top:10px;border:1px solid var(--line);border-radius:8px;padding:10px 14px;background:#0f1f15;min-height:78px;font-size:15px;line-height:1.5}
+.story b.g{color:var(--g)} .story b.y{color:var(--y)} .story b.r{color:var(--r)}
+.ctrl{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center}
+button{font:inherit;font-size:14px;padding:9px 13px;border-radius:8px;border:1px solid var(--g);background:transparent;color:var(--g);cursor:pointer}
+button.main{background:var(--g);color:#04210d;font-weight:bold}
+button:disabled{opacity:.3;cursor:default}
+label{font-size:13px;color:var(--cm);display:flex;align-items:center;gap:6px;cursor:pointer;margin-top:10px}
+.answer{margin-top:12px;text-align:center}
+.row{display:flex;gap:10px;justify-content:center}
+.ab{width:48px;height:58px;border:2px solid var(--line);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:bold;color:var(--g);background:#0f1f15}
+.ab.on{border-color:var(--g);animation:rise .6s}
+@keyframes rise{from{opacity:0;transform:translateY(12px) scale(.7)}to{opacity:1;transform:none}}
+.ok{margin-top:8px;color:var(--g);min-height:22px}
+</style></head><body><div class="wrap">
+<div class="bar"><span>solution_04.py</span><span id="cnt"></span></div>
+<div class="win">
+<h1>Énigme 04 : exécute le programme, pas à pas</h1>
+<p class="cm">// « Pas » avance d'un déplacement (touche →). « Ligne » joue la ligne entière. Un mur fait rester le robot sur place.</p>
+<div class="cols">
+ <div>
+  <div class="board" id="board"></div>
+  <label><input type="checkbox" id="gh"> Voir où irait le robot s'il n'y avait pas de murs (fantôme)</label>
+ </div>
+ <div>
+  <div class="prog" id="prog"></div>
+  <div class="story" id="story"></div>
+  <div class="answer"><div class="row" id="arow"></div><div class="ok" id="ok"></div></div>
+  <div class="ctrl">
+   <button id="bp">← Pas</button><button class="main" id="bn">Pas →</button>
+   <button id="bl">Ligne ⏭</button><button id="bplay">▶ Lecture</button><button id="br">↺ Début</button>
+  </div>
+ </div>
+</div></div></div>
+<script>
+const D={"N": 6, "START": [1, 6], "WALLS": [[1, 3], [2, 2], [2, 6], [4, 3], [4, 4], [5, 4]], "CODE": [8, 4, 1, 7], "DIGITS": {"3,4": 8, "4,2": 4, "6,5": 1, "3,6": 7, "1,2": 7, "5,2": 0, "2,3": 7, "5,3": 1, "6,3": 0, "2,4": 2, "2,5": 1, "3,5": 9, "4,5": 2, "5,5": 0, "4,6": 3, "6,6": 2}, "LINES": [{"text": "↑ ↑ → → →", "moves": ["↑", "↑", "→", "→", "→"]}, {"text": "REPEAT 2 × [ ↑ → ]", "moves": ["↑", "→", "↑", "→"]}, {"text": "→ → ↓ ↓ ↓", "moves": ["→", "→", "↓", "↓", "↓"]}, {"text": "REPEAT 3 × [ ← ↓ ]", "moves": ["←", "↓", "←", "↓", "←", "↓"]}], "EVENTS": [{"line": 0, "i": 0, "m": "↑", "frm": [1, 6], "to": [1, 5], "st": "ok", "ghost": [1, 5], "last": false, "digit": null, "gdigit": null}, {"line": 0, "i": 1, "m": "↑", "frm": [1, 5], "to": [1, 4], "st": "ok", "ghost": [1, 4], "last": false, "digit": null, "gdigit": null}, {"line": 0, "i": 2, "m": "→", "frm": [1, 4], "to": [2, 4], "st": "ok", "ghost": [2, 4], "last": false, "digit": null, "gdigit": null}, {"line": 0, "i": 3, "m": "→", "frm": [2, 4], "to": [3, 4], "st": "ok", "ghost": [3, 4], "last": false, "digit": null, "gdigit": null}, {"line": 0, "i": 4, "m": "→", "frm": [3, 4], "to": [3, 4], "st": "wall", "ghost": [4, 4], "last": true, "digit": 8, "gdigit": null}, {"line": 1, "i": 0, "m": "↑", "frm": [3, 4], "to": [3, 3], "st": "ok", "ghost": [4, 3], "last": false, "digit": null, "gdigit": null}, {"line": 1, "i": 1, "m": "→", "frm": [3, 3], "to": [3, 3], "st": "wall", "ghost": [5, 3], "last": false, "digit": null, "gdigit": null}, {"line": 1, "i": 2, "m": "↑", "frm": [3, 3], "to": [3, 2], "st": "ok", "ghost": [5, 2], "last": false, "digit": null, "gdigit": null}, {"line": 1, "i": 3, "m": "→", "frm": [3, 2], "to": [4, 2], "st": "ok", "ghost": [6, 2], "last": true, "digit": 4, "gdigit": null}, {"line": 2, "i": 0, "m": "→", "frm": [4, 2], "to": [5, 2], "st": "ok", "ghost": [6, 2], "last": false, "digit": null, "gdigit": null}, {"line": 2, "i": 1, "m": "→", "frm": [5, 2], "to": [6, 2], "st": "ok", "ghost": [6, 2], "last": false, "digit": null, "gdigit": null}, {"line": 2, "i": 2, "m": "↓", "frm": [6, 2], "to": [6, 3], "st": "ok", "ghost": [6, 3], "last": false, "digit": null, "gdigit": null}, {"line": 2, "i": 3, "m": "↓", "frm": [6, 3], "to": [6, 4], "st": "ok", "ghost": [6, 4], "last": false, "digit": null, "gdigit": null}, {"line": 2, "i": 4, "m": "↓", "frm": [6, 4], "to": [6, 5], "st": "ok", "ghost": [6, 5], "last": true, "digit": 1, "gdigit": 1}, {"line": 3, "i": 0, "m": "←", "frm": [6, 5], "to": [5, 5], "st": "ok", "ghost": [5, 5], "last": false, "digit": null, "gdigit": null}, {"line": 3, "i": 1, "m": "↓", "frm": [5, 5], "to": [5, 6], "st": "ok", "ghost": [5, 6], "last": false, "digit": null, "gdigit": null}, {"line": 3, "i": 2, "m": "←", "frm": [5, 6], "to": [4, 6], "st": "ok", "ghost": [4, 6], "last": false, "digit": null, "gdigit": null}, {"line": 3, "i": 3, "m": "↓", "frm": [4, 6], "to": [4, 6], "st": "edge", "ghost": [4, 6], "last": false, "digit": null, "gdigit": null}, {"line": 3, "i": 4, "m": "←", "frm": [4, 6], "to": [3, 6], "st": "ok", "ghost": [3, 6], "last": false, "digit": null, "gdigit": null}, {"line": 3, "i": 5, "m": "↓", "frm": [3, 6], "to": [3, 6], "st": "edge", "ghost": [3, 6], "last": true, "digit": 7, "gdigit": 7}]};
+const $=id=>document.getElementById(id);
+const ROBOT='<svg viewBox="0 0 48 48" fill="none" stroke="#7CFC9a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="14" width="32" height="24" rx="5"/><path d="M24 14V7"/><circle cx="24" cy="6" r="2.5"/><circle cx="17" cy="25" r="3"/><circle cx="31" cy="25" r="3"/><path d="M17 33h14M4 24v6M44 24v6"/></svg>';
+const GHOST=ROBOT.replace(/#7CFC9a/g,'#ffd86b');
+const wallSet=new Set(D.WALLS.map(w=>w.join(',')));
+const cs=()=>parseFloat(getComputedStyle($('board')).getPropertyValue('--c'))||56;
+let k=0,timer=null;
+// board
+let b='';
+for(let r=1;r<=D.N;r++)for(let c=1;c<=D.N;c++){
+  const key=c+','+r,w=wallSet.has(key),dg=D.DIGITS[key];
+  b+=`<div class="cell ${w?'wall':''}" id="c${key.replace(',','_')}" style="left:calc(${c-1}*var(--c));top:calc(${r-1}*var(--c))">${w?'':(dg!==undefined?dg:'')}</div>`;
+}
+b+='<svg class="trail" id="trail"></svg><div class="ghost" id="ghost" style="display:none">'+GHOST+'</div><div class="robot" id="robot">'+ROBOT+'</div>';
+$('board').innerHTML=b;
+function place(el,p){el.style.left=`calc(${p[0]-1}*var(--c))`;el.style.top=`calc(${p[1]-1}*var(--c))`}
+// program
+$('prog').innerHTML=D.LINES.map((l,i)=>`<div class="ln" id="l${i}"><div class="t"><span>${i+1}. ${l.text}</span><span class="res" id="r${i}"></span></div><div class="chips">${l.moves.map((m,j)=>`<div class="chip" id="m${i}_${j}">${m}</div>`).join('')}</div></div>`).join('');
+$('arow').innerHTML=D.CODE.map((_,i)=>`<div class="ab" id="a${i}"></div>`).join('');
+function render(anim){
+  const E=D.EVENTS,cur=k>0?E[k-1]:null;
+  const pos=cur?cur.to:D.START;
+  const rb=$('robot');place(rb,[pos[0],pos[1]]);
+  const gh=$('ghost');gh.style.display=$('gh').checked?'flex':'none';place(gh,cur?cur.ghost:D.START);
+  rb.classList.remove('shake');
+  if(anim&&cur&&cur.st!=='ok'){void rb.offsetWidth;rb.classList.add('shake')}
+  // trail
+  const c=cs(),pts=[D.START].concat(E.slice(0,k).map(e=>e.to));
+  const sv=$('trail');sv.setAttribute('width',c*6);sv.setAttribute('height',c*6);
+  sv.innerHTML=`<polyline fill="none" stroke="#7CFC9a" stroke-opacity=".55" stroke-width="3" stroke-dasharray="2 5" stroke-linecap="round" points="${pts.map(p=>((p[0]-.5)*c)+','+((p[1]-.5)*c)).join(' ')}"/>`;
+  // cells
+  document.querySelectorAll('.cell').forEach(el=>el.classList.remove('hit','vis','read'));
+  E.slice(0,k).forEach(e=>{if(e.last){const el=$('c'+e.to[0]+'_'+e.to[1]);el.classList.add('vis')}});
+  if(cur&&cur.st==='wall'){const dx=cur.m==='→'?1:cur.m==='←'?-1:0,dy=cur.m==='↓'?1:cur.m==='↑'?-1:0;
+    const el=$('c'+(cur.frm[0]+dx)+'_'+(cur.frm[1]+dy));if(el)el.classList.add('hit')}
+  if(anim&&cur&&cur.last){const el=$('c'+cur.to[0]+'_'+cur.to[1]);el.classList.add('read')}
+  // program
+  D.LINES.forEach((l,i)=>{
+    const lineEv=E.map((e,idx)=>[e,idx]).filter(x=>x[0].line===i);
+    const doneAll=lineEv.every(x=>x[1]<k),started=lineEv.some(x=>x[1]<k);
+    const isNow=cur&&cur.line===i&&!(doneAll&&false);
+    $('l'+i).className='ln'+(doneAll?' done':'')+((cur&&cur.line===i&&!doneAll)||(cur&&cur.line===i&&doneAll&&k===lineEv[lineEv.length-1][1]+1)?' now':'');
+    lineEv.forEach(([e,idx])=>{
+      const ch=$('m'+i+'_'+e.i);
+      ch.className='chip'+(idx<k-1?' past':'')+(idx===k-1?(e.st==='ok'?' cur':' bad'):'');
+    });
+    const last=lineEv[lineEv.length-1];
+    $('r'+i).textContent=(last[1]<k)?'→ chiffre '+last[0].digit:'';
+  });
+  // answer
+  D.CODE.forEach((d,i)=>{const done=E.filter(e=>e.last&&e.line===i&&E.indexOf(e)<k).length>0;
+    const a=$('a'+i);a.textContent=done?d:'';a.className='ab'+(done?' on':'')});
+  // story
+  let t;
+  if(!cur)t="Le robot est au départ (en bas à gauche). Appuie sur « Pas » pour exécuter la première flèche.";
+  else{
+    const verb={ok:`Le robot avance : <b class="g">${cur.m}</b>.`,wall:`<b class="y">${cur.m} : mur !</b> Le robot reste sur place.`,edge:`<b class="y">${cur.m} : bord de la grille !</b> Le robot reste sur place.`}[cur.st];
+    t=`Ligne ${cur.line+1}, flèche ${cur.i+1}/${D.LINES[cur.line].moves.length} : ${verb}`;
+    if(cur.last){t+=`<br>Fin de la ligne ${cur.line+1} : le robot est sur le chiffre <b class="g">${cur.digit}</b>.`;
+      if($('gh').checked)t+=` <span style="color:var(--y)">(sans murs : ${cur.gdigit===null||cur.gdigit===undefined?'une case vide':'le '+cur.gdigit})</span>`}
+  }
+  if(k===E.length)t+=`<br><b class="g">Programme terminé.</b>`;
+  $('story').innerHTML=t;
+  $('ok').textContent=k===E.length?'Code : '+D.CODE.join('')+'  →  ouvre l\'enveloppe suivante':'';
+  $('cnt').textContent=`pas ${k}/${E.length}`;
+  $('bp').disabled=k===0;$('bn').disabled=$('bl').disabled=k===E.length;
+}
+function stop(){if(timer){clearInterval(timer);timer=null;$('bplay').textContent='▶ Lecture'}}
+function go(n,anim=true){k=Math.max(0,Math.min(D.EVENTS.length,n));render(anim)}
+$('bn').onclick=()=>{stop();go(k+1)};
+$('bp').onclick=()=>{stop();go(k-1,false)};
+$('br').onclick=()=>{stop();go(0,false)};
+$('bl').onclick=()=>{stop();const l=k>0?D.EVENTS[k-1].line:-1;let n=k;
+  const cur=k>0?D.EVENTS[k-1]:null;
+  const target=(cur&&!cur.last)?cur.line:(cur?cur.line+1:0);
+  while(n<D.EVENTS.length&&D.EVENTS[n].line<=target)n++;go(n)};
+$('bplay').onclick=()=>{if(timer){stop();return}if(k===D.EVENTS.length)go(0,false);
+  $('bplay').textContent='⏸ Pause';timer=setInterval(()=>{if(k>=D.EVENTS.length){stop();return}go(k+1)},650)};
+$('gh').onchange=()=>render(false);
+document.onkeydown=e=>{if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();stop();go(k+1)}if(e.key==='ArrowLeft'){stop();go(k-1,false)}};
+addEventListener('resize',()=>render(false));
+render(false);
+</script></body></html>

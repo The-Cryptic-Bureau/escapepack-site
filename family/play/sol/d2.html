@@ -1,0 +1,63 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solution animée - Papa, puzzle 2</title>
+<style>
+:root{--bg:#0c1a33;--panel:#13264a;--ink:#eef3ff;--acc:#e8344a;--acc2:#ffd24a;--line:#2c4472;--cm:#8fa6d4;--good:#5fd08a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif;min-height:100vh}
+.wrap{max-width:960px;margin:0 auto;padding:12px}
+.bar{background:var(--acc);color:#fff;padding:8px 14px;border-radius:10px 10px 0 0;display:flex;justify-content:space-between;font-size:14px;font-family:Arial,sans-serif}
+.win{border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;padding:14px;background:var(--panel)}
+h1{font-size:21px;margin:0 0 4px;color:var(--acc)} .cm{color:var(--cm);font-size:13px;margin:0 0 10px;font-family:Arial,sans-serif}
+.stage{margin:6px 0}
+.story{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--bg);min-height:104px;font-size:16px;line-height:1.55}
+.story .st{color:var(--cm);font-size:12px;margin-bottom:3px;font-family:Arial,sans-serif}
+.story b.g,b.g{color:var(--good)} .story b.y,b.y{color:var(--acc)} .story b.r,b.r{color:#d33}
+.ctrl{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center;font-family:Arial,sans-serif}
+button{font:inherit;font-size:14px;padding:9px 14px;border-radius:8px;border:1px solid var(--acc);background:transparent;color:var(--acc);cursor:pointer}
+button.main{background:var(--acc);color:#fff;font-weight:bold}
+button:disabled{opacity:.3;cursor:default}
+.dots{display:flex;gap:4px;flex:1;justify-content:center;flex-wrap:wrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--line)} .dot.on{background:var(--acc)} .dot.cur{background:var(--ink);transform:scale(1.4)}
+.codeRow{display:flex;gap:10px;justify-content:center;margin-top:12px;align-items:center}
+.codeRow .lab{color:var(--cm);font-size:13px;font-family:Arial,sans-serif}
+.ab{width:46px;height:56px;border:2px solid var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:bold;color:var(--acc);background:var(--bg)}
+.ab.on{border-color:var(--acc);animation:pop .6s}
+@keyframes pop{0%{transform:scale(.3)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+.pop{animation:pop .5s}
+.rw{display:flex;align-items:center;gap:8px;margin:10px 0;flex-wrap:wrap;justify-content:center}.sl{width:112px;height:92px;border:2px dashed var(--line);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;color:var(--cm);transition:.3s}.sl.on{border:2px solid var(--acc2);background:#1a3263;color:var(--ink);animation:pop .5s}.sl b{font-size:30px;color:var(--acc2)}.sl i{font-style:normal;font-size:13px}.op{font-size:28px;color:var(--acc);width:30px;text-align:center}.eq{font-size:15px;margin-left:8px;min-width:130px}.eq b{font-size:26px;color:var(--good)}.cp{border:2px solid var(--acc2);border-radius:10px;padding:10px;text-align:center;margin-top:12px;font-size:20px}
+</style></head><body><div class="wrap">
+<div class="bar"><span>Canadiens · solution 2</span><span id="cnt"></span></div>
+<div class="win">
+<h1>Puzzle 2 : le tapis d'alignement</h1>
+<p class="cm">// Appuie sur Suivant (ou →). Les numéros sont ceux des maillots.</p>
+<div class="stage" id="stage"></div>
+<div class="story"><div class="st" id="st"></div><div id="sx"></div></div>
+<div class="codeRow"><span class="lab">CODE :</span><span id="arow" style="display:flex;gap:10px"></span></div>
+<div class="ctrl"><button id="bp">← Précédent</button><div class="dots" id="dots"></div><button id="bs">Fin ⏭</button><button class="main" id="bn">Suivant →</button></div>
+</div></div>
+<script>
+const D={"CODE": "2209", "steps": [{"title": "Le principe", "n": 0, "text": "Le tapis a 3 rangées de cases. On y place les cartes selon le <b>poste</b> écrit sur chaque carte (AG, C, AD, DG, DD, G). Chaque carte porte un <b>numéro de maillot</b>. Les bâtons entre les cases disent quoi faire : un bâton = <b>moins</b>, deux bâtons croisés = <b>plus</b>, un X = <b>fois</b>.", "reveal": 0}, {"title": "Rangée 1 : les attaquants", "n": 1, "text": "Texier <b class='y'>85</b> − Suzuki <b class='y'>14</b> + Caufield <b class='y'>13</b>.<br>85 − 14 = <b>71</b>, puis 71 + 13 = <b class='g'>84</b>. Icône à droite : le masque → <b class='g'>84</b>.", "reveal": 0}, {"title": "Rangée 2 : les défenseurs", "n": 2, "text": "Hutson <b class='y'>48</b> × Carrier <b class='y'>45</b>.<br>48 × 45 = 48 × 40 + 48 × 5 = 1920 + 240 = <b class='g'>2160</b>. Icône : le voyant de but → <b class='g'>2160</b>.", "reveal": 0}, {"title": "Rangée 3 : le gardien", "n": 3, "text": "Montembeault <b class='y'>35</b>. Icône : le filet → <b class='g'>35</b>.", "reveal": 0}, {"title": "Le panneau du code", "n": 4, "text": "Masque + voyant − filet = 84 + 2160 − 35.<br>84 + 2160 = <b>2244</b>, puis 2244 − 35 = <b class='g'>2209</b>. Code <b class='g'>2209</b>.", "reveal": 4}]};const $=id=>document.getElementById(id);
+$('arow').innerHTML=[...D.CODE].map((_,i)=>`<div class="ab" id="d${i}"></div>`).join('');
+$('dots').innerHTML=D.steps.map((_,i)=>`<div class="dot" id="p${i}"></div>`).join('');
+let cur=0;
+const UI=D.ui||['← Précédent','Suivant →','Fin ⏭','étape','CODE :'];$('bp').textContent=UI[0];$('bn').textContent=UI[1];$('bs').textContent=UI[2];document.querySelector('.codeRow .lab').textContent=UI[4];if(!D.CODE)document.querySelector('.codeRow').style.display='none';
+
+const ROWS=[[['texier','AG','Texier',85],['−'],['suzuki','C','Suzuki',14],['+'],['caufield','AD','Caufield',13],['=','Masque',84]],[['hutson','DG','Hutson',48],['×'],['carrier','DD','Carrier',45],['=','Voyant',2160]],[['monty','G','Montembeault',35],['=','Filet',35]]];
+function render(s){let h='';ROWS.forEach((r,i)=>{const on=s.n>=i+1;h+='<div class="rw">'+r.map(c=>{if(c.length===4)return `<div class="sl ${on?'on':''}">${on?`<b>${c[3]}</b><i>${c[2]}</i>`:''}<span>${c[1]}</span></div>`;if(c[0]==='=')return `<div class="eq">= <span style="color:var(--cm)">${c[1]}</span> ${on?`<b>${c[2]}</b>`:''}</div>`;return `<div class="op">${c[0]}</div>`}).join('')+'</div>'});
+ h+=`<div class="cp">${s.n>=4?'Masque + Voyant − Filet = 84 + 2160 − 35 = <b style="color:var(--good)">2209</b>':'Masque + Voyant − Filet = ?'}</div>`;$('stage').innerHTML=h}
+
+function go(n){
+  cur=Math.max(0,Math.min(D.steps.length-1,n));const s=D.steps[cur];
+  let rev=0;for(let i=0;i<=cur;i++)rev=Math.max(rev,D.steps[i].reveal||0);
+  [...D.CODE].forEach((d,i)=>{const a=$('d'+i);const on=i<rev;if(on&&!a.classList.contains('on')){a.textContent=d;a.className='ab on'}else if(!on){a.textContent='';a.className='ab'}});
+  render(s,cur);
+  $('st').textContent=s.title;$('sx').innerHTML=s.text;
+  D.steps.forEach((_,i)=>$('p'+i).className='dot'+(i<cur?' on':i===cur?' cur':''));
+  $('cnt').textContent=`${UI[3]} ${cur+1}/${D.steps.length}`;
+  $('bp').disabled=cur===0;$('bn').disabled=$('bs').disabled=cur===D.steps.length-1;
+}
+$('bn').onclick=()=>go(cur+1);$('bp').onclick=()=>go(cur-1);$('bs').onclick=()=>go(D.steps.length-1);
+document.onkeydown=e=>{if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();go(cur+1)}if(e.key==='ArrowLeft')go(cur-1)};
+go(0);
+</script></body></html>

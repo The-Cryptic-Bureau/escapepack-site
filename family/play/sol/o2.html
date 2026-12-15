@@ -1,0 +1,69 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solution animée - Oncle, puzzle 2</title>
+<style>
+:root{--bg:#f3ece4;--panel:#fffaf3;--ink:#2a1a1a;--acc:#c8102e;--acc2:#f2b705;--line:#dccbbd;--cm:#8a6f66;--good:#2e7d32}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,serif;min-height:100vh}
+.wrap{max-width:960px;margin:0 auto;padding:12px}
+.bar{background:var(--acc);color:#fff;padding:8px 14px;border-radius:10px 10px 0 0;display:flex;justify-content:space-between;font-size:14px;font-family:Arial,sans-serif}
+.win{border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;padding:14px;background:var(--panel)}
+h1{font-size:21px;margin:0 0 4px;color:var(--acc)} .cm{color:var(--cm);font-size:13px;margin:0 0 10px;font-family:Arial,sans-serif}
+.stage{margin:6px 0}
+.story{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--bg);min-height:104px;font-size:16px;line-height:1.55}
+.story .st{color:var(--cm);font-size:12px;margin-bottom:3px;font-family:Arial,sans-serif}
+.story b.g,b.g{color:var(--good)} .story b.y,b.y{color:var(--acc)} .story b.r,b.r{color:#d33}
+.ctrl{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center;font-family:Arial,sans-serif}
+button{font:inherit;font-size:14px;padding:9px 14px;border-radius:8px;border:1px solid var(--acc);background:transparent;color:var(--acc);cursor:pointer}
+button.main{background:var(--acc);color:#fff;font-weight:bold}
+button:disabled{opacity:.3;cursor:default}
+.dots{display:flex;gap:4px;flex:1;justify-content:center;flex-wrap:wrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--line)} .dot.on{background:var(--acc)} .dot.cur{background:var(--ink);transform:scale(1.4)}
+.codeRow{display:flex;gap:10px;justify-content:center;margin-top:12px;align-items:center}
+.codeRow .lab{color:var(--cm);font-size:13px;font-family:Arial,sans-serif}
+.ab{width:46px;height:56px;border:2px solid var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:bold;color:var(--acc);background:var(--bg)}
+.ab.on{border-color:var(--acc);animation:pop .6s}
+@keyframes pop{0%{transform:scale(.3)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+.pop{animation:pop .5s}
+.g2{display:grid;gap:2px;justify-content:center;margin:auto}.c{width:var(--cs);height:var(--cs);position:relative;border:1px solid transparent;border-radius:3px;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:calc(var(--cs)*.55);color:var(--acc)}.c.w{background:#fff;border-color:var(--ink)}.c.n{background:var(--acc2);border-color:var(--acc2)}.c.k{background:#d9d2c9}.c small{position:absolute;left:2px;top:0;font-size:9px;color:var(--ink);font-weight:normal}.c i{position:absolute;right:1px;bottom:0;font-size:10px;font-style:normal;background:#fff;border:1px solid var(--ink);border-radius:50%;width:13px;height:13px;line-height:11px;text-align:center;color:var(--ink)}
+</style></head><body><div class="wrap">
+<div class="bar"><span>Le Grand Voyage Canadien · solution 2</span><span id="cnt"></span></div>
+<div class="win">
+<h1>Puzzle 2 : les mots croisés</h1>
+<p class="cm">// Jaune = le mot en cours. Les cases grises numérotées donnent le mot de passe.</p>
+<div class="stage" id="stage"></div>
+<div class="story"><div class="st" id="st"></div><div id="sx"></div></div>
+<div class="codeRow"><span class="lab">CODE :</span><span id="arow" style="display:flex;gap:10px"></span></div>
+<div class="ctrl"><button id="bp">← Précédent</button><div class="dots" id="dots"></div><button id="bs">Fin ⏭</button><button class="main" id="bn">Suivant →</button></div>
+</div></div>
+<script>
+const D={"CODE": "1749", "steps": [{"title": "Le principe", "words": [], "text": "Une grille de mots croisés. Chaque définition donne un mot : on le pose dans la grille. Quand un mot en <b>croise</b> un autre, la lettre commune doit être la même : c'est une <b>vérification gratuite</b>.", "reveal": 0}, {"title": "Mot 1 sur 13", "words": [["7_4", "7_5", "7_6", "7_7", "7_8", "7_9", "7_10"]], "cur": ["7_4", "7_5", "7_6", "7_7", "7_8", "7_9", "7_10"], "text": "<b class='y'>12 horizontalement</b> : « Plus grande ville du Canada » (7 lettres).<br>Réponse : <b class='g'>TORONTO</b>.", "reveal": 0}, {"title": "Mot 2 sur 13", "words": [["2_8", "3_8", "4_8", "5_8", "6_8", "7_8", "8_8"]], "cur": ["2_8", "3_8", "4_8", "5_8", "6_8", "7_8", "8_8"], "text": "<b class='y'>4 verticalement</b> : « Frites, fromage en grains et sauce brune » (7 lettres).<br>Réponse : <b class='g'>POUTINE</b>.<br>Croisement : la lettre <b>N</b> était déjà posée → ça confirme.", "reveal": 0}, {"title": "Mot 3 sur 13", "words": [["4_10", "5_10", "6_10", "7_10", "8_10"]], "cur": ["4_10", "5_10", "6_10", "7_10", "8_10"], "text": "<b class='y'>11 verticalement</b> : « Il coule de l'érable au printemps » (5 lettres).<br>Réponse : <b class='g'>SIROP</b>.<br>Croisement : la lettre <b>O</b> était déjà posée → ça confirme.", "reveal": 0}, {"title": "Mot 4 sur 13", "words": [["3_5", "4_5", "5_5", "6_5", "7_5", "8_5"]], "cur": ["3_5", "4_5", "5_5", "6_5", "7_5", "8_5"], "text": "<b class='y'>7 verticalement</b> : « Rongeur bâtisseur de barrages, emblème du Canada » (6 lettres).<br>Réponse : <b class='g'>CASTOR</b>.<br>Croisement : la lettre <b>O</b> était déjà posée → ça confirme.", "reveal": 0}, {"title": "Mot 5 sur 13", "words": [["4_7", "4_8", "4_9", "4_10"]], "cur": ["4_7", "4_8", "4_9", "4_10"], "text": "<b class='y'>10 horizontalement</b> : « Il hiberne en hiver » (4 lettres).<br>Réponse : <b class='g'>OURS</b>.<br>Croisement : la lettre <b>U</b> était déjà posée, la lettre <b>S</b> était déjà posée → ça confirme.", "reveal": 0}, {"title": "Mot 6 sur 13", "words": [["4_0", "4_1", "4_2", "4_3", "4_4", "4_5"]], "cur": ["4_0", "4_1", "4_2", "4_3", "4_4", "4_5"], "text": "<b class='y'>8 horizontalement</b> : « Capitale du Canada » (6 lettres).<br>Réponse : <b class='g'>OTTAWA</b>.<br>Croisement : la lettre <b>A</b> était déjà posée → ça confirme.", "reveal": 0}, {"title": "Mot 7 sur 13", "words": [["2_8", "2_9", "2_10", "2_11", "2_12"]], "cur": ["2_8", "2_9", "2_10", "2_11", "2_12"], "text": "<b class='y'>4 horizontalement</b> : « Il glisse sur la glace » (5 lettres).<br>Réponse : <b class='g'>PATIN</b>.<br>Croisement : la lettre <b>P</b> était déjà posée → ça confirme.", "reveal": 0}, {"title": "Mot 8 sur 13", "words": [["0_0", "1_0", "2_0", "3_0", "4_0"]], "cur": ["0_0", "1_0", "2_0", "3_0", "4_0"], "text": "<b class='y'>1 verticalement</b> : « Maison de glace inuite » (5 lettres).<br>Réponse : <b class='g'>IGLOO</b>.<br>Croisement : la lettre <b>O</b> était déjà posée → ça confirme.", "reveal": 0}, {"title": "Mot 9 sur 13", "words": [["1_0", "1_1", "1_2", "1_3", "1_4", "1_5", "1_6"]], "cur": ["1_0", "1_1", "1_2", "1_3", "1_4", "1_5", "1_6"], "text": "<b class='y'>3 horizontalement</b> : « Gros ours des Rocheuses » (7 lettres).<br>Réponse : <b class='g'>GRIZZLI</b>.<br>Croisement : la lettre <b>G</b> était déjà posée → ça confirme.", "reveal": 0}, {"title": "Mot 10 sur 13", "words": [["0_11", "1_11", "2_11"]], "cur": ["0_11", "1_11", "2_11"], "text": "<b class='y'>2 verticalement</b> : « On le chausse pour dévaler la piste » (3 lettres).<br>Réponse : <b class='g'>SKI</b>.<br>Croisement : la lettre <b>I</b> était déjà posée → ça confirme.", "reveal": 0}, {"title": "Mot 11 sur 13", "words": [["3_3", "4_3", "5_3"]], "cur": ["3_3", "4_3", "5_3"], "text": "<b class='y'>6 verticalement</b> : « Le Supérieur est le plus grand » (3 lettres).<br>Réponse : <b class='g'>LAC</b>.<br>Croisement : la lettre <b>A</b> était déjà posée → ça confirme.", "reveal": 0}, {"title": "Mot 12 sur 13", "words": [["4_1", "5_1", "6_1", "7_1", "8_1"]], "cur": ["4_1", "5_1", "6_1", "7_1", "8_1"], "text": "<b class='y'>9 verticalement</b> : « Bonnet de laine pour l'hiver » (5 lettres).<br>Réponse : <b class='g'>TUQUE</b>.<br>Croisement : la lettre <b>T</b> était déjà posée → ça confirme.", "reveal": 0}, {"title": "Mot 13 sur 13", "words": [["2_12", "3_12", "4_12", "5_12", "6_12", "7_12", "8_12"]], "cur": ["2_12", "3_12", "4_12", "5_12", "6_12", "7_12", "8_12"], "text": "<b class='y'>5 verticalement</b> : « Célèbres chutes à la frontière américaine » (7 lettres).<br>Réponse : <b class='g'>NIAGARA</b>.<br>Croisement : la lettre <b>N</b> était déjà posée → ça confirme.", "reveal": 0}, {"title": "Le mot de passe", "cur": [], "keys": true, "text": "Les cases grises numérotées 1 à 4 donnent, dans l'ordre : <b class='g'>L A C S</b> → <b class='g'>LACS</b>.", "reveal": 0}, {"title": "Traduction avec la table", "cur": [], "keys": true, "text": "Table : <b>L</b> = 1 · <b>A</b> = 7 · <b>C</b> = 4 · <b>S</b> = 9.<br>L=1, A=7, C=4, S=9 → code <b class='g'>1749</b>.", "reveal": 4}], "cells": {"7_4": "T", "7_5": "O", "7_6": "R", "7_7": "O", "7_8": "N", "7_9": "T", "7_10": "O", "2_8": "P", "3_8": "O", "4_8": "U", "5_8": "T", "6_8": "I", "8_8": "E", "4_10": "S", "5_10": "I", "6_10": "R", "8_10": "P", "3_5": "C", "4_5": "A", "5_5": "S", "6_5": "T", "8_5": "R", "4_7": "O", "4_9": "R", "4_0": "O", "4_1": "T", "4_2": "T", "4_3": "A", "4_4": "W", "2_9": "A", "2_10": "T", "2_11": "I", "2_12": "N", "0_0": "I", "1_0": "G", "2_0": "L", "3_0": "O", "1_1": "R", "1_2": "I", "1_3": "Z", "1_4": "Z", "1_5": "L", "1_6": "I", "0_11": "S", "1_11": "K", "3_3": "L", "5_3": "C", "5_1": "U", "6_1": "Q", "7_1": "U", "8_1": "E", "3_12": "I", "4_12": "A", "5_12": "G", "6_12": "A", "7_12": "R", "8_12": "A"}, "nums": {"0_0": 1, "0_11": 2, "1_0": 3, "2_8": 4, "2_12": 5, "3_3": 6, "3_5": 7, "4_0": 8, "4_1": 9, "4_7": 10, "4_10": 11, "7_4": 12}, "key": ["3_3", "8_12", "5_3", "0_11"], "nr": 9, "nc": 13};const $=id=>document.getElementById(id);
+$('arow').innerHTML=[...D.CODE].map((_,i)=>`<div class="ab" id="d${i}"></div>`).join('');
+$('dots').innerHTML=D.steps.map((_,i)=>`<div class="dot" id="p${i}"></div>`).join('');
+let cur=0;
+const UI=D.ui||['← Précédent','Suivant →','Fin ⏭','étape','CODE :'];$('bp').textContent=UI[0];$('bn').textContent=UI[1];$('bs').textContent=UI[2];document.querySelector('.codeRow .lab').textContent=UI[4];if(!D.CODE)document.querySelector('.codeRow').style.display='none';
+
+const NR=D.nr,NC=D.nc;const cs=Math.min(40,Math.floor(880/NC));
+$('stage').innerHTML=`<div class="g2" id="g2" style="--cs:${cs}px;grid-template-columns:repeat(${NC},${cs}px)"></div>`;
+let h='';for(let r=0;r<NR;r++)for(let c=0;c<NC;c++){const k=r+'_'+c;h+=D.cells[k]?`<div class="c w" id="c${k}">${D.nums[k]?`<small>${D.nums[k]}</small>`:''}${D.key.includes(k)?`<i>${D.key.indexOf(k)+1}</i>`:''}<span></span></div>`:'<div class="c"></div>'}
+$('g2').innerHTML=h;
+function render(s,cur){const on=new Set();for(let i=0;i<cur;i++)(D.steps[i].cur||[]).forEach(x=>on.add(x));
+ const nw=new Set(s.cur||[]);
+ for(const k in D.cells){const e=$('c'+k);const sp=e.querySelector('span');const show=on.has(k)||nw.has(k);sp.textContent=show?D.cells[k]:'';
+  e.className='c w'+(nw.has(k)?' n':'')+(s.keys&&D.key.includes(k)?' k':'')}
+ if(s.keys)D.key.forEach(k=>{$('c'+k).querySelector('span').textContent=D.cells[k]})}
+
+function go(n){
+  cur=Math.max(0,Math.min(D.steps.length-1,n));const s=D.steps[cur];
+  let rev=0;for(let i=0;i<=cur;i++)rev=Math.max(rev,D.steps[i].reveal||0);
+  [...D.CODE].forEach((d,i)=>{const a=$('d'+i);const on=i<rev;if(on&&!a.classList.contains('on')){a.textContent=d;a.className='ab on'}else if(!on){a.textContent='';a.className='ab'}});
+  render(s,cur);
+  $('st').textContent=s.title;$('sx').innerHTML=s.text;
+  D.steps.forEach((_,i)=>$('p'+i).className='dot'+(i<cur?' on':i===cur?' cur':''));
+  $('cnt').textContent=`${UI[3]} ${cur+1}/${D.steps.length}`;
+  $('bp').disabled=cur===0;$('bn').disabled=$('bs').disabled=cur===D.steps.length-1;
+}
+$('bn').onclick=()=>go(cur+1);$('bp').onclick=()=>go(cur-1);$('bs').onclick=()=>go(D.steps.length-1);
+document.onkeydown=e=>{if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();go(cur+1)}if(e.key==='ArrowLeft')go(cur-1)};
+go(0);
+</script></body></html>

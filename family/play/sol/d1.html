@@ -1,0 +1,59 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solution animée - Papa, puzzle 1</title>
+<style>
+:root{--bg:#0c1a33;--panel:#13264a;--ink:#eef3ff;--acc:#e8344a;--acc2:#ffd24a;--line:#2c4472;--cm:#8fa6d4;--good:#5fd08a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif;min-height:100vh}
+.wrap{max-width:960px;margin:0 auto;padding:12px}
+.bar{background:var(--acc);color:#fff;padding:8px 14px;border-radius:10px 10px 0 0;display:flex;justify-content:space-between;font-size:14px;font-family:Arial,sans-serif}
+.win{border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;padding:14px;background:var(--panel)}
+h1{font-size:21px;margin:0 0 4px;color:var(--acc)} .cm{color:var(--cm);font-size:13px;margin:0 0 10px;font-family:Arial,sans-serif}
+.stage{margin:6px 0}
+.story{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--bg);min-height:104px;font-size:16px;line-height:1.55}
+.story .st{color:var(--cm);font-size:12px;margin-bottom:3px;font-family:Arial,sans-serif}
+.story b.g,b.g{color:var(--good)} .story b.y,b.y{color:var(--acc)} .story b.r,b.r{color:#d33}
+.ctrl{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center;font-family:Arial,sans-serif}
+button{font:inherit;font-size:14px;padding:9px 14px;border-radius:8px;border:1px solid var(--acc);background:transparent;color:var(--acc);cursor:pointer}
+button.main{background:var(--acc);color:#fff;font-weight:bold}
+button:disabled{opacity:.3;cursor:default}
+.dots{display:flex;gap:4px;flex:1;justify-content:center;flex-wrap:wrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--line)} .dot.on{background:var(--acc)} .dot.cur{background:var(--ink);transform:scale(1.4)}
+.codeRow{display:flex;gap:10px;justify-content:center;margin-top:12px;align-items:center}
+.codeRow .lab{color:var(--cm);font-size:13px;font-family:Arial,sans-serif}
+.ab{width:46px;height:56px;border:2px solid var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:bold;color:var(--acc);background:var(--bg)}
+.ab.on{border-color:var(--acc);animation:pop .6s}
+@keyframes pop{0%{transform:scale(.3)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+.pop{animation:pop .5s}
+table{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px}th,td{border:1px solid var(--line);padding:5px 7px;text-align:left}th{background:#1c3566;color:#fff;font-weight:normal}tr+tr td{background:#0f2044}.hl{background:var(--acc2);color:#10203f;font-weight:bold;padding:1px 6px;border-radius:5px;animation:pop .6s}.q{background:#0b1730;border-left:5px solid var(--acc);padding:10px 14px;font-style:italic;font-size:17px;border-radius:6px}.stage{min-height:150px}
+</style></head><body><div class="wrap">
+<div class="bar"><span>Canadiens c. Armée rouge · solution 1</span><span id="cnt"></span></div>
+<div class="win">
+<h1>Puzzle 1 : la feuille de match</h1>
+<p class="cm">// Appuie sur Suivant (ou →). Jaune = ce qu'on lit sur la feuille.</p>
+<div class="stage" id="stage"></div>
+<div class="story"><div class="st" id="st"></div><div id="sx"></div></div>
+<div class="codeRow"><span class="lab">CODE :</span><span id="arow" style="display:flex;gap:10px"></span></div>
+<div class="ctrl"><button id="bp">← Précédent</button><div class="dots" id="dots"></div><button id="bs">Fin ⏭</button><button class="main" id="bn">Suivant →</button></div>
+</div></div>
+<script>
+const D={"CODE": "3852", "steps": [{"title": "Le principe", "sec": -1, "html": "", "text": "Deux documents : la <b>plaque de musée</b> avec un extrait de la description radio, et la <b>feuille de match officielle</b>. La radio parle de 4 joueurs du Canadien sans donner leur numéro. On le trouve sur la feuille.", "reveal": 0}, {"title": "Joueur 1 sur 4", "sec": 0, "html": "<div class='q'>« Wilson file au banc pour bâton élevé, même pas une minute de jouée »</div><table><tr><th>Pér.</th><th>Temps</th><th>Équipe</th><th>Joueur</th><th>Infraction</th><th class=\"n\">Min</th></tr><tr><td>1re</td><td>0:38</td><td class=\"mtl\">MTL</td><td>Murray Wilson <span class='hl'>(#3)</span></td><td>Bâton élevé</td><td class=\"n\">2:00</td></tr></table>", "text": "Une pénalité pour <b class='y'>bâton élevé</b> dans la 1re période, à 0:38 : on la cherche dans le <b>sommaire des pénalités</b>.<br><b class='g'>Murray Wilson</b> porte le <b class='g'>#3</b>.", "reveal": 1}, {"title": "Joueur 2 sur 4", "sec": 1, "html": "<div class='q'>« Shutt récupère la rondelle… il marque ! 1-0 pour le Canadien »</div><table><tr><th>Pér.</th><th>Temps</th><th>Équipe</th><th>But</th><th>Passes</th><th class=\"n\">Type</th><th class=\"n\">Score</th></tr><tr><td>1re</td><td>3:16</td><td class=\"mtl\">MTL</td><td>Steve Shutt <span class='hl'>(#8)</span></td><td>Pete Mahovlich (#20)</td><td class=\"n\">ÉG</td><td class=\"n\">1-0 MTL</td></tr></table>", "text": "Le premier but du match (<b class='y'>1-0 MTL</b>) est dans le <b>sommaire des buts</b>.<br><b class='g'>Steve Shutt</b> porte le <b class='g'>#8</b>.", "reveal": 2}, {"title": "Joueur 3 sur 4", "sec": 2, "html": "<div class='q'>« en avantage numérique, Cournoyer, et c'est 3-1 ! »</div><table><tr><th>Pér.</th><th>Temps</th><th>Équipe</th><th>But</th><th>Passes</th><th class=\"n\">Type</th><th class=\"n\">Score</th></tr><tr><td>2e</td><td>9:39</td><td class=\"mtl\">MTL</td><td>Yvan Cournoyer <span class='hl'>(#5)</span></td><td>Guy Lafleur (#10), Jacques Lemaire (#25)</td><td class=\"n\">AN</td><td class=\"n\">3-1 MTL</td></tr></table>", "text": "Le but à <b class='y'>3-1</b>, marqué en avantage numérique (<b class='y'>AN</b>) : sommaire des buts.<br><b class='g'>Yvan Cournoyer</b> porte le <b class='g'>#5</b>.", "reveal": 3}, {"title": "Joueur 4 sur 4", "sec": 3, "html": "<div class='q'>« Dryden n'a presque pas touché à la rondelle de la soirée »</div><table><tr><th>Équipe / Gardien</th><th class=\"n\">1re</th><th class=\"n\">2e</th><th class=\"n\">3e</th><th class=\"n\">Total</th><th class=\"n\">Arrêts</th><th class=\"n\">% arr.</th></tr><tr><td class=\"mtl\">Ken Dryden <span class='hl'>(#2)</span> (MTL) 60:00</td><td class=\"n\">4/4</td><td class=\"n\">1/3</td><td class=\"n\">5/6</td><td class=\"n\">10/13</td><td class=\"n\">10</td><td class=\"n\">.769</td></tr></table>", "text": "Dryden est le gardien du Canadien. Il n'a affronté que <b class='y'>13 tirs</b> : on le retrouve dans <b>tirs au but et gardiens</b>, et on lit son numéro.<br><b class='g'>Ken Dryden</b> porte le <b class='g'>#2</b>.", "reveal": 4}, {"title": "Le code", "sec": 4, "html": "", "text": "Dans l'ordre du match : Wilson <b class='g'>3</b> · Shutt <b class='g'>8</b> · Cournoyer <b class='g'>5</b> · Dryden <b class='g'>2</b> → code <b class='g'>3852</b>.", "reveal": 4}]};const $=id=>document.getElementById(id);
+$('arow').innerHTML=[...D.CODE].map((_,i)=>`<div class="ab" id="d${i}"></div>`).join('');
+$('dots').innerHTML=D.steps.map((_,i)=>`<div class="dot" id="p${i}"></div>`).join('');
+let cur=0;
+const UI=D.ui||['← Précédent','Suivant →','Fin ⏭','étape','CODE :'];$('bp').textContent=UI[0];$('bn').textContent=UI[1];$('bs').textContent=UI[2];document.querySelector('.codeRow .lab').textContent=UI[4];if(!D.CODE)document.querySelector('.codeRow').style.display='none';
+function render(s){$('stage').innerHTML=s.html}
+function go(n){
+  cur=Math.max(0,Math.min(D.steps.length-1,n));const s=D.steps[cur];
+  let rev=0;for(let i=0;i<=cur;i++)rev=Math.max(rev,D.steps[i].reveal||0);
+  [...D.CODE].forEach((d,i)=>{const a=$('d'+i);const on=i<rev;if(on&&!a.classList.contains('on')){a.textContent=d;a.className='ab on'}else if(!on){a.textContent='';a.className='ab'}});
+  render(s,cur);
+  $('st').textContent=s.title;$('sx').innerHTML=s.text;
+  D.steps.forEach((_,i)=>$('p'+i).className='dot'+(i<cur?' on':i===cur?' cur':''));
+  $('cnt').textContent=`${UI[3]} ${cur+1}/${D.steps.length}`;
+  $('bp').disabled=cur===0;$('bn').disabled=$('bs').disabled=cur===D.steps.length-1;
+}
+$('bn').onclick=()=>go(cur+1);$('bp').onclick=()=>go(cur-1);$('bs').onclick=()=>go(D.steps.length-1);
+document.onkeydown=e=>{if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();go(cur+1)}if(e.key==='ArrowLeft')go(cur-1)};
+go(0);
+</script></body></html>

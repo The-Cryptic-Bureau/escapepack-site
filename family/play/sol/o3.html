@@ -1,0 +1,69 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solution animée - Oncle, puzzle 3</title>
+<style>
+:root{--bg:#f3ece4;--panel:#fffaf3;--ink:#2a1a1a;--acc:#c8102e;--acc2:#f2b705;--line:#dccbbd;--cm:#8a6f66;--good:#2e7d32}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,serif;min-height:100vh}
+.wrap{max-width:960px;margin:0 auto;padding:12px}
+.bar{background:var(--acc);color:#fff;padding:8px 14px;border-radius:10px 10px 0 0;display:flex;justify-content:space-between;font-size:14px;font-family:Arial,sans-serif}
+.win{border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;padding:14px;background:var(--panel)}
+h1{font-size:21px;margin:0 0 4px;color:var(--acc)} .cm{color:var(--cm);font-size:13px;margin:0 0 10px;font-family:Arial,sans-serif}
+.stage{margin:6px 0}
+.story{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--bg);min-height:104px;font-size:16px;line-height:1.55}
+.story .st{color:var(--cm);font-size:12px;margin-bottom:3px;font-family:Arial,sans-serif}
+.story b.g,b.g{color:var(--good)} .story b.y,b.y{color:var(--acc)} .story b.r,b.r{color:#d33}
+.ctrl{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center;font-family:Arial,sans-serif}
+button{font:inherit;font-size:14px;padding:9px 14px;border-radius:8px;border:1px solid var(--acc);background:transparent;color:var(--acc);cursor:pointer}
+button.main{background:var(--acc);color:#fff;font-weight:bold}
+button:disabled{opacity:.3;cursor:default}
+.dots{display:flex;gap:4px;flex:1;justify-content:center;flex-wrap:wrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--line)} .dot.on{background:var(--acc)} .dot.cur{background:var(--ink);transform:scale(1.4)}
+.codeRow{display:flex;gap:10px;justify-content:center;margin-top:12px;align-items:center}
+.codeRow .lab{color:var(--cm);font-size:13px;font-family:Arial,sans-serif}
+.ab{width:46px;height:56px;border:2px solid var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:bold;color:var(--acc);background:var(--bg)}
+.ab.on{border-color:var(--acc);animation:pop .6s}
+@keyframes pop{0%{transform:scale(.3)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+.pop{animation:pop .5s}
+.sg{display:grid;grid-template-columns:repeat(9,var(--s));width:max-content;margin:auto;border:3px solid var(--ink)}.sc{width:var(--s);height:var(--s);border:1px solid #b9ad9f;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:calc(var(--s)*.55);background:#fff}.sc.b{border-right:3px solid var(--ink)}.sc.bb{border-bottom:3px solid var(--ink)}.sc.p{color:var(--ink)}.sc.f{color:var(--acc)}.sc.n{background:var(--acc2);animation:pop .5s}.sc.k{background:#d9d2c9}.sc.u{background:#fde9cc}.sc.t{background:var(--acc2)}
+</style></head><body><div class="wrap">
+<div class="bar"><span>Le Grand Voyage Canadien · solution 3</span><span id="cnt"></span></div>
+<div class="win">
+<h1>Puzzle 3 : le sudoku des Rocheuses</h1>
+<p class="cm">// Orange = case étudiée. Beige = ligne, colonne et carré qui l'éliminent.</p>
+<div class="stage" id="stage"></div>
+<div class="story"><div class="st" id="st"></div><div id="sx"></div></div>
+<div class="codeRow"><span class="lab">CODE :</span><span id="arow" style="display:flex;gap:10px"></span></div>
+<div class="ctrl"><button id="bp">← Précédent</button><div class="dots" id="dots"></div><button id="bs">Fin ⏭</button><button class="main" id="bn">Suivant →</button></div>
+</div></div>
+<script>
+const D={"CODE": "8221", "steps": [{"title": "Le principe", "cells": [], "text": "Chaque ligne, colonne et carré 3×3 contient 1 à 9 <b>une seule fois</b>. On remplit uniquement quand une case n'a <b>qu'une possibilité</b>, par élimination. Pas de devinette.", "reveal": 0, "focus": null}, {"title": "Un exemple en détail", "cells": [], "focus": [0, 2], "text": "Case ligne 1, colonne 3. Sa ligne, sa colonne et son carré contiennent déjà : <b class='y'>1, 2, 3, 5, 6, 7, 8, 9</b>. Il ne reste que le <b class='g'>4</b>. La case se remplit.", "reveal": 0, "pre": []}, {"title": "Tour 1 : 14 cases", "cells": [[0, 2, 4], [1, 8, 4], [2, 4, 4], [6, 0, 4], [0, 5, 7], [1, 1, 7], [1, 3, 1], [1, 6, 5], [4, 4, 3], [5, 2, 3], [5, 7, 7], [6, 5, 9], [6, 8, 3], [7, 1, 2]], "text": "On remplit toutes les cases qui n'ont plus qu'une possibilité : L1C3 = <b>4</b> (seule possibilité); L2C9 = <b>4</b> (seule possibilité); L3C5 = <b>4</b> (seule possibilité) … et 11 autres.", "reveal": 0, "focus": null}, {"title": "Tour 2 : 18 cases", "cells": [[1, 2, 6], [1, 5, 8], [2, 7, 6], [6, 3, 7], [6, 6, 2], [7, 4, 5], [8, 0, 1], [2, 1, 8], [3, 2, 2], [3, 3, 8], [3, 4, 7], [3, 5, 4], [3, 6, 6], [4, 7, 5], [5, 0, 6], [7, 0, 8], [7, 3, 4], [8, 7, 4]], "text": "On remplit toutes les cases qui n'ont plus qu'une possibilité : L2C3 = <b>6</b> (seule possibilité); L2C6 = <b>8</b> (seule possibilité); L3C8 = <b>6</b> (seule possibilité) … et 15 autres.", "reveal": 0, "focus": null}, {"title": "Tour 3 : 8 cases", "cells": [[2, 0, 9], [4, 6, 4], [5, 3, 5], [5, 4, 2], [7, 7, 1], [3, 0, 5], [4, 8, 2], [5, 1, 4]], "text": "On remplit toutes les cases qui n'ont plus qu'une possibilité : L3C1 = <b>9</b> (seule possibilité); L5C7 = <b>4</b> (seule possibilité); L6C4 = <b>5</b> (seule possibilité) … et 5 autres.", "reveal": 0, "focus": null}, {"title": "Tour 4 : 4 cases", "cells": [[4, 1, 1], [5, 8, 9], [3, 1, 9], [3, 8, 1]], "text": "On remplit toutes les cases qui n'ont plus qu'une possibilité : L5C2 = <b>1</b> (seule possibilité); L6C9 = <b>9</b> (seule possibilité); L4C2 = <b>9</b> (la colonne 2 : place unique) … et 1 autres.", "reveal": 0, "focus": null}, {"title": "Les cases grises", "cells": [], "keys": true, "text": "Grille complète. Les 4 cases grises, de gauche à droite puis de haut en bas : <b class='g'>8 · 2 · 2 · 1</b> → code <b class='g'>8221</b>.", "reveal": 4, "focus": null}], "g": [[2, 5, 0, 3, 6, 0, 1, 9, 8], [3, 0, 0, 0, 9, 0, 0, 2, 0], [0, 0, 1, 2, 0, 5, 3, 0, 7], [0, 0, 0, 0, 0, 0, 0, 3, 0], [7, 0, 8, 9, 0, 6, 0, 0, 0], [0, 0, 0, 0, 0, 1, 8, 0, 0], [0, 6, 5, 0, 1, 0, 0, 8, 0], [0, 0, 7, 0, 0, 3, 9, 0, 6], [0, 3, 9, 6, 8, 2, 7, 0, 5]], "full": [[2, 5, 4, 3, 6, 7, 1, 9, 8], [3, 7, 6, 1, 9, 8, 5, 2, 4], [9, 8, 1, 2, 4, 5, 3, 6, 7], [5, 9, 2, 8, 7, 4, 6, 3, 1], [7, 1, 8, 9, 3, 6, 4, 5, 2], [6, 4, 3, 5, 2, 1, 8, 7, 9], [4, 6, 5, 7, 1, 9, 2, 8, 3], [8, 2, 7, 4, 5, 3, 9, 1, 6], [1, 3, 9, 6, 8, 2, 7, 4, 5]], "sh": [[1, 5], [3, 2], [6, 6], [8, 0]]};const $=id=>document.getElementById(id);
+$('arow').innerHTML=[...D.CODE].map((_,i)=>`<div class="ab" id="d${i}"></div>`).join('');
+$('dots').innerHTML=D.steps.map((_,i)=>`<div class="dot" id="p${i}"></div>`).join('');
+let cur=0;
+const UI=D.ui||['← Précédent','Suivant →','Fin ⏭','étape','CODE :'];$('bp').textContent=UI[0];$('bn').textContent=UI[1];$('bs').textContent=UI[2];document.querySelector('.codeRow .lab').textContent=UI[4];if(!D.CODE)document.querySelector('.codeRow').style.display='none';
+
+const S=Math.min(44,Math.floor((innerWidth-60)/9));$('stage').innerHTML=`<div class="sg" id="sg" style="--s:${S}px"></div>`;
+let h='';for(let r=0;r<9;r++)for(let c=0;c<9;c++)h+=`<div class="sc${c%3==2&&c<8?' b':''}${r%3==2&&r<8?' bb':''}" id="s${r}_${c}"></div>`;$('sg').innerHTML=h;
+function render(s,cur){const fill={};D.steps.forEach((st,i)=>{if(i<=cur)(st.cells||[]).forEach(([r,c,v])=>fill[r+'_'+c]=[v,i===cur])});
+ for(let r=0;r<9;r++)for(let c=0;c<9;c++){const e=$('s'+r+'_'+c);const k=r+'_'+c;let cl=e.className.split(' ').filter(x=>x==='sc'||x==='b'||x==='bb').join(' ');
+  if(D.g[r][c]){e.textContent=D.g[r][c];cl+=' p'}else if(fill[k]){e.textContent=fill[k][0];cl+=' f'+(fill[k][1]?' n':'')}else e.textContent='';
+  if(s.keys&&D.sh.some(a=>a[0]===r&&a[1]===c))cl+=' k';
+  if(s.focus){const [fr,fc]=s.focus;if(fr===r&&fc===c)cl+=' t';else if(fr===r||fc===c||(Math.floor(fr/3)===Math.floor(r/3)&&Math.floor(fc/3)===Math.floor(c/3)))cl+=' u'}
+  e.className=cl}
+ if(s.focus){const [fr,fc]=s.focus;const e=$('s'+fr+'_'+fc);const v=D.full[fr][fc];if(!D.g[fr][fc]&&!e.textContent)e.textContent='?'}}
+
+function go(n){
+  cur=Math.max(0,Math.min(D.steps.length-1,n));const s=D.steps[cur];
+  let rev=0;for(let i=0;i<=cur;i++)rev=Math.max(rev,D.steps[i].reveal||0);
+  [...D.CODE].forEach((d,i)=>{const a=$('d'+i);const on=i<rev;if(on&&!a.classList.contains('on')){a.textContent=d;a.className='ab on'}else if(!on){a.textContent='';a.className='ab'}});
+  render(s,cur);
+  $('st').textContent=s.title;$('sx').innerHTML=s.text;
+  D.steps.forEach((_,i)=>$('p'+i).className='dot'+(i<cur?' on':i===cur?' cur':''));
+  $('cnt').textContent=`${UI[3]} ${cur+1}/${D.steps.length}`;
+  $('bp').disabled=cur===0;$('bn').disabled=$('bs').disabled=cur===D.steps.length-1;
+}
+$('bn').onclick=()=>go(cur+1);$('bp').onclick=()=>go(cur-1);$('bs').onclick=()=>go(D.steps.length-1);
+document.onkeydown=e=>{if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();go(cur+1)}if(e.key==='ArrowLeft')go(cur-1)};
+go(0);
+</script></body></html>

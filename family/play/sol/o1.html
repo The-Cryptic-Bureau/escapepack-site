@@ -1,0 +1,63 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solution animée - Oncle, puzzle 1</title>
+<style>
+:root{--bg:#f3ece4;--panel:#fffaf3;--ink:#2a1a1a;--acc:#c8102e;--acc2:#f2b705;--line:#dccbbd;--cm:#8a6f66;--good:#2e7d32}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,serif;min-height:100vh}
+.wrap{max-width:960px;margin:0 auto;padding:12px}
+.bar{background:var(--acc);color:#fff;padding:8px 14px;border-radius:10px 10px 0 0;display:flex;justify-content:space-between;font-size:14px;font-family:Arial,sans-serif}
+.win{border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;padding:14px;background:var(--panel)}
+h1{font-size:21px;margin:0 0 4px;color:var(--acc)} .cm{color:var(--cm);font-size:13px;margin:0 0 10px;font-family:Arial,sans-serif}
+.stage{margin:6px 0}
+.story{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--bg);min-height:104px;font-size:16px;line-height:1.55}
+.story .st{color:var(--cm);font-size:12px;margin-bottom:3px;font-family:Arial,sans-serif}
+.story b.g,b.g{color:var(--good)} .story b.y,b.y{color:var(--acc)} .story b.r,b.r{color:#d33}
+.ctrl{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center;font-family:Arial,sans-serif}
+button{font:inherit;font-size:14px;padding:9px 14px;border-radius:8px;border:1px solid var(--acc);background:transparent;color:var(--acc);cursor:pointer}
+button.main{background:var(--acc);color:#fff;font-weight:bold}
+button:disabled{opacity:.3;cursor:default}
+.dots{display:flex;gap:4px;flex:1;justify-content:center;flex-wrap:wrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--line)} .dot.on{background:var(--acc)} .dot.cur{background:var(--ink);transform:scale(1.4)}
+.codeRow{display:flex;gap:10px;justify-content:center;margin-top:12px;align-items:center}
+.codeRow .lab{color:var(--cm);font-size:13px;font-family:Arial,sans-serif}
+.ab{width:46px;height:56px;border:2px solid var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:bold;color:var(--acc);background:var(--bg)}
+.ab.on{border-color:var(--acc);animation:pop .6s}
+@keyframes pop{0%{transform:scale(.3)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+.pop{animation:pop .5s}
+.rw{display:flex;gap:10px;align-items:center;padding:8px;border-radius:10px;margin:6px 0;border:1px solid transparent;flex-wrap:wrap}.rw.f{border-color:var(--acc);background:var(--bg)}.bx{display:flex;gap:4px}.l{width:34px;height:38px;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:20px;border:1.5px solid var(--ink);border-radius:5px;background:#fff}.l.s{background:#d9d2c9;border-color:#b9ad9f}.l.a{color:var(--acc);animation:pop .5s}.q{font-size:13px;color:var(--cm);flex:1 1 220px}.n{font-size:24px;font-weight:bold;color:var(--good);min-width:34px}
+</style></head><body><div class="wrap">
+<div class="bar"><span>Le Grand Voyage Canadien · solution 1</span><span id="cnt"></span></div>
+<div class="win">
+<h1>Puzzle 1 : les anagrammes</h1>
+<p class="cm">// Appuie sur Suivant (ou →).</p>
+<div class="stage" id="stage"></div>
+<div class="story"><div class="st" id="st"></div><div id="sx"></div></div>
+<div class="codeRow"><span class="lab">CODE :</span><span id="arow" style="display:flex;gap:10px"></span></div>
+<div class="ctrl"><button id="bp">← Précédent</button><div class="dots" id="dots"></div><button id="bs">Fin ⏭</button><button class="main" id="bn">Suivant →</button></div>
+</div></div>
+<script>
+const D={"CODE": "2536", "steps": [{"title": "Le principe", "text": "Quatre questions, quatre nombres <b>écrits en lettres</b> mais mélangés. Pour chaque question : on répond à la question, puis on vérifie que les lettres du mélange donnent bien ce nombre.", "row": -1, "solved": 0, "shown": false}, {"title": "Question 1 sur 4", "row": 0, "solved": 0, "shown": false, "text": "Combien de langues officielles le Canada compte-t-il ?<br>Réponse : <b class='y'>2</b>. En lettres : <b class='y'>DEUX</b>. Vérification : les lettres mélangées <b>UXDE</b> contiennent bien les mêmes lettres (D, E, U, X)."}, {"title": "Question 1 sur 4 : on remet en ordre", "row": 0, "solved": 1, "shown": true, "reveal": 1, "text": "<b class='g'>UXDE</b> → <b class='g'>DEUX</b> = le chiffre <b class='g'>2</b>."}, {"title": "Question 2 sur 4", "row": 1, "solved": 1, "shown": false, "text": "Combien de Grands Lacs y a-t-il en Amérique du Nord (Supérieur, Huron, Érié, Ontario, Michigan) ?<br>Réponse : <b class='y'>5</b>. En lettres : <b class='y'>CINQ</b>. Vérification : les lettres mélangées <b>NQIC</b> contiennent bien les mêmes lettres (C, I, N, Q)."}, {"title": "Question 2 sur 4 : on remet en ordre", "row": 1, "solved": 2, "shown": true, "reveal": 2, "text": "<b class='g'>NQIC</b> → <b class='g'>CINQ</b> = le chiffre <b class='g'>5</b>."}, {"title": "Question 3 sur 4", "row": 2, "solved": 2, "shown": false, "text": "Combien de territoires compte le Canada (Yukon, Nunavut, Territoires du Nord-Ouest) ?<br>Réponse : <b class='y'>3</b>. En lettres : <b class='y'>TROIS</b>. Vérification : les lettres mélangées <b>ROSIT</b> contiennent bien les mêmes lettres (I, O, R, S, T)."}, {"title": "Question 3 sur 4 : on remet en ordre", "row": 2, "solved": 3, "shown": true, "reveal": 3, "text": "<b class='g'>ROSIT</b> → <b class='g'>TROIS</b> = le chiffre <b class='g'>3</b>."}, {"title": "Question 4 sur 4", "row": 3, "solved": 3, "shown": false, "text": "Combien de joueurs par équipe sont sur la glace au hockey, gardien de but inclus ?<br>Réponse : <b class='y'>6</b>. En lettres : <b class='y'>SIX</b>. Vérification : les lettres mélangées <b>XSI</b> contiennent bien les mêmes lettres (I, S, X)."}, {"title": "Question 4 sur 4 : on remet en ordre", "row": 3, "solved": 4, "shown": true, "reveal": 4, "text": "<b class='g'>XSI</b> → <b class='g'>SIX</b> = le chiffre <b class='g'>6</b>."}, {"title": "Le code", "row": -1, "solved": 4, "shown": true, "reveal": 4, "text": "Les quatre chiffres, dans l'ordre des questions : <b class='g'>2 · 5 · 3 · 6</b>. Code <b class='g'>2536</b>."}], "ana": [{"q": "Combien de langues officielles le Canada compte-t-il ?", "ans": "DEUX", "scr": "UXDE", "d": 2}, {"q": "Combien de Grands Lacs y a-t-il en Amérique du Nord (Supérieur, Huron, Érié, Ontario, Michigan) ?", "ans": "CINQ", "scr": "NQIC", "d": 5}, {"q": "Combien de territoires compte le Canada (Yukon, Nunavut, Territoires du Nord-Ouest) ?", "ans": "TROIS", "scr": "ROSIT", "d": 3}, {"q": "Combien de joueurs par équipe sont sur la glace au hockey, gardien de but inclus ?", "ans": "SIX", "scr": "XSI", "d": 6}]};const $=id=>document.getElementById(id);
+$('arow').innerHTML=[...D.CODE].map((_,i)=>`<div class="ab" id="d${i}"></div>`).join('');
+$('dots').innerHTML=D.steps.map((_,i)=>`<div class="dot" id="p${i}"></div>`).join('');
+let cur=0;
+const UI=D.ui||['← Précédent','Suivant →','Fin ⏭','étape','CODE :'];$('bp').textContent=UI[0];$('bn').textContent=UI[1];$('bs').textContent=UI[2];document.querySelector('.codeRow .lab').textContent=UI[4];if(!D.CODE)document.querySelector('.codeRow').style.display='none';
+
+const rows=D.ana;$('stage').innerHTML=rows.map((r,i)=>`<div class="rw" id="r${i}"><b>${i+1}.</b><div class="bx">${[...r.scr].map(c=>`<div class="l s">${c}</div>`).join('')}</div><span>→</span><div class="bx" id="a${i}"></div><div class="n" id="n${i}"></div><div class="q">${r.q}</div></div>`).join('');
+function render(s){rows.forEach((r,i)=>{const f=s.row===i;$('r'+i).className='rw'+(f?' f':'');const solved=i<s.solved||(f&&s.shown);
+ $('a'+i).innerHTML=[...r.ans].map(c=>`<div class="l ${solved?'a':''}">${solved?c:''}</div>`).join('');$('n'+i).textContent=solved?'= '+r.d:''})}
+
+function go(n){
+  cur=Math.max(0,Math.min(D.steps.length-1,n));const s=D.steps[cur];
+  let rev=0;for(let i=0;i<=cur;i++)rev=Math.max(rev,D.steps[i].reveal||0);
+  [...D.CODE].forEach((d,i)=>{const a=$('d'+i);const on=i<rev;if(on&&!a.classList.contains('on')){a.textContent=d;a.className='ab on'}else if(!on){a.textContent='';a.className='ab'}});
+  render(s,cur);
+  $('st').textContent=s.title;$('sx').innerHTML=s.text;
+  D.steps.forEach((_,i)=>$('p'+i).className='dot'+(i<cur?' on':i===cur?' cur':''));
+  $('cnt').textContent=`${UI[3]} ${cur+1}/${D.steps.length}`;
+  $('bp').disabled=cur===0;$('bn').disabled=$('bs').disabled=cur===D.steps.length-1;
+}
+$('bn').onclick=()=>go(cur+1);$('bp').onclick=()=>go(cur-1);$('bs').onclick=()=>go(D.steps.length-1);
+document.onkeydown=e=>{if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();go(cur+1)}if(e.key==='ArrowLeft')go(cur-1)};
+go(0);
+</script></body></html>

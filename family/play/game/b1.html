@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Le miroir</title>
+<style>:root{--bg:#f6f1e7;--ink:#222;--mute:#666;--line:#d9d0bd;--acc:#1f7a4a;--ok:#1a7a3a;--no:#c0222c;--hi:#ffe9a6}
+*{box-sizing:border-box}body{margin:0;padding:12px;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;max-width:760px;margin-inline:auto}
+h1{font-size:1.25rem;margin:6px 0 2px;color:var(--acc)}.sub{color:var(--mute);font-size:.88rem;margin-bottom:10px}a{color:#1b3a8a}
+.box{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0}
+button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid #333;background:#222;color:#fff;cursor:pointer}button.l{background:#fff;color:#222}
+.cin{font:700 1.4rem ui-monospace,monospace;letter-spacing:.3em;width:9em;text-align:center;padding:6px;border:2px solid var(--line);border-radius:8px}
+#msg{margin-top:8px;font-weight:600;min-height:1.4em}.ok{color:var(--ok)}.no{color:var(--no)}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}.shake{animation:shake .25s}.tb{display:grid;grid-template-columns:repeat(13,1fr);gap:3px;margin-bottom:3px}.tb div,.tb input{height:36px;text-align:center;font:700 1rem ui-monospace,monospace;border:1px solid var(--line);border-radius:5px;background:#fff;width:100%;padding:0}.tb .q{background:#e8efe6}
+input.g{background:#d9f2d9;border-color:var(--ok)}input.b{background:#fbd9dc;border-color:var(--no)}
+.ms{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:8px 0}.w{display:flex;gap:4px}.ch{width:34px}.ch div{height:34px;display:flex;align-items:center;justify-content:center;font:700 1.2rem ui-monospace,monospace;background:#16301b;color:#7CFC9a;border-radius:5px 5px 0 0}.ch input{width:100%;height:38px;text-align:center;font:700 1.2rem ui-monospace,monospace;border:2px solid var(--line);border-top:0;border-radius:0 0 5px 5px;padding:0;text-transform:uppercase}</style></head><body><a href="../puzzle.html?id=b1">← Retour à l'énigme</a><h1>Le miroir</h1><div class="sub">Remplis le tableau, puis décode le message.</div>
+<div class="box"><b>1. Le miroir.</b> Écris sous chaque lettre son reflet : A↔Z, B↔Y…<div id="tab" style="margin-top:8px"></div><button class="l" id="hint" style="margin-top:6px">Un indice</button></div>
+<div class="box"><b>2. Le message.</b> Décode chaque lettre du message.<div class="ms" id="ms"></div><div id="rd" class="sub" style="text-align:center"></div></div><div class="box" id="cb"><b>Code trouvé ?</b><br><br><input class="cin" id="c" inputmode="numeric" autocomplete="off" maxlength="4"> <button id="go">Vérifier</button><div id="msg"></div></div>
+<script>const CN=4,CH="826958d9ae5a8605475285cc32d4dddaee9b1638abb90d6a55cc2345414aa6c3";const D={"c": "FM JFZGIV HVKG HRC"};
+async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function chk(){const v=document.getElementById('c').value.trim(),m=document.getElementById('msg');if(v.length!==CN){m.className='no';m.textContent='Le code a '+CN+' chiffres.';return}
+ const ok=(await sha(v))===CH;m.className=ok?'ok':'no';m.textContent=ok?'Bravo ! Ce code ouvre l\'enveloppe suivante.':'Pas tout à fait. Regarde encore.'}
+document.getElementById('go').onclick=chk;document.getElementById('c').onkeydown=e=>{if(e.key==='Enter')chk()};
+
+const A='ABCDEFGHIJKLMNOPQRSTUVWXYZ',mir=c=>A[25-A.indexOf(c)];
+let h='';for(const r of [[0,13],[13,26]]){h+='<div class="tb">'+[...A.slice(...r)].map(l=>`<div class="q">${l}</div>`).join('')+'</div><div class="tb">'+[...A.slice(...r)].map(l=>`<input maxlength="1" data-l="${l}" class="tm">`).join('')+'</div>'}
+document.getElementById('tab').innerHTML=h;
+document.getElementById('ms').innerHTML=D.c.split(' ').map((w,i)=>`<div class="w">${[...w].map(c=>`<div class="ch"><div>${c}</div><input maxlength="1" class="mm" data-c="${c}"></div>`).join('')}</div>`).join('');
+function paint(sel,fn){document.querySelectorAll(sel).forEach(e=>{const v=e.value.toUpperCase();e.value=v;e.className=(e.className.includes('tm')?'tm ':'mm ')+(v?(fn(e)===v?'g':'b'):'')})}
+document.addEventListener('input',()=>{paint('.tm',e=>mir(e.dataset.l));paint('.mm',e=>mir(e.dataset.c));
+ const all=[...document.querySelectorAll('.mm')];if(all.every(e=>e.value===mir(e.dataset.c))){let k=0;document.getElementById('rd').innerHTML='Message : <b>'+D.c.split(' ').map(w=>[...w].map(()=>all[k++].value).join('')).join(' ')+'</b>. Ce sont des chiffres écrits en lettres. Écris-les : c\'est le code.'}else document.getElementById('rd').textContent=''});
+document.getElementById('hint').onclick=()=>{const e=[...document.querySelectorAll('.tm')].find(e=>e.value!==mir(e.dataset.l));if(e){e.value=mir(e.dataset.l);e.dispatchEvent(new Event('input',{bubbles:true}))}};</script></body></html>

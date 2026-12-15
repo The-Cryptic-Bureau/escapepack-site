@@ -1,0 +1,66 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solution animée - Oncle, puzzle 5</title>
+<style>
+:root{--bg:#f3ece4;--panel:#fffaf3;--ink:#2a1a1a;--acc:#c8102e;--acc2:#f2b705;--line:#dccbbd;--cm:#8a6f66;--good:#2e7d32}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,serif;min-height:100vh}
+.wrap{max-width:960px;margin:0 auto;padding:12px}
+.bar{background:var(--acc);color:#fff;padding:8px 14px;border-radius:10px 10px 0 0;display:flex;justify-content:space-between;font-size:14px;font-family:Arial,sans-serif}
+.win{border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;padding:14px;background:var(--panel)}
+h1{font-size:21px;margin:0 0 4px;color:var(--acc)} .cm{color:var(--cm);font-size:13px;margin:0 0 10px;font-family:Arial,sans-serif}
+.stage{margin:6px 0}
+.story{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--bg);min-height:104px;font-size:16px;line-height:1.55}
+.story .st{color:var(--cm);font-size:12px;margin-bottom:3px;font-family:Arial,sans-serif}
+.story b.g,b.g{color:var(--good)} .story b.y,b.y{color:var(--acc)} .story b.r,b.r{color:#d33}
+.ctrl{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center;font-family:Arial,sans-serif}
+button{font:inherit;font-size:14px;padding:9px 14px;border-radius:8px;border:1px solid var(--acc);background:transparent;color:var(--acc);cursor:pointer}
+button.main{background:var(--acc);color:#fff;font-weight:bold}
+button:disabled{opacity:.3;cursor:default}
+.dots{display:flex;gap:4px;flex:1;justify-content:center;flex-wrap:wrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--line)} .dot.on{background:var(--acc)} .dot.cur{background:var(--ink);transform:scale(1.4)}
+.codeRow{display:flex;gap:10px;justify-content:center;margin-top:12px;align-items:center}
+.codeRow .lab{color:var(--cm);font-size:13px;font-family:Arial,sans-serif}
+.ab{width:46px;height:56px;border:2px solid var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:bold;color:var(--acc);background:var(--bg)}
+.ab.on{border-color:var(--acc);animation:pop .6s}
+@keyframes pop{0%{transform:scale(.3)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+.pop{animation:pop .5s}
+.tb{display:grid;grid-template-columns:repeat(26,1fr);gap:2px;margin-bottom:12px}.tb div{text-align:center;font-weight:bold;font-size:13px;padding:4px 0;border:1px solid var(--line);border-radius:3px;background:#fff}.tb .g{background:#d9d2c9}.tb .h{background:var(--acc2)!important}.ms{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center}.wd{display:flex;gap:3px}.ch{width:28px}.ch .t{height:26px;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:17px;border:1.5px solid var(--ink);border-radius:5px 5px 0 0;background:#fff}.ch .b{height:30px;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:18px;color:var(--acc);border:1.5px solid var(--ink);border-top:0;border-radius:0 0 5px 5px;background:#fff}.wd.cur .t{background:var(--acc2)}.wd.cur .b{animation:pop .5s}
+</style></head><body><div class="wrap">
+<div class="bar"><span>Le Grand Voyage Canadien · solution 5</span><span id="cnt"></span></div>
+<div class="win">
+<h1>Puzzle 5 : le message codé</h1>
+<p class="cm">// Jaune = lettres de la table utilisées pour le mot en cours.</p>
+<div class="stage" id="stage"></div>
+<div class="story"><div class="st" id="st"></div><div id="sx"></div></div>
+<div class="codeRow"><span class="lab">CODE :</span><span id="arow" style="display:flex;gap:10px"></span></div>
+<div class="ctrl"><button id="bp">← Précédent</button><div class="dots" id="dots"></div><button id="bs">Fin ⏭</button><button class="main" id="bn">Suivant →</button></div>
+</div></div>
+<script>
+const D={"CODE": "3866", "steps": [{"title": "Le principe", "wi": -1, "text": "Chaque lettre a été <b>décalée de 3 rangs</b> dans l'alphabet. La table donne la correspondance : on cherche la lettre codée dans la ligne grise, la vraie lettre est juste au-dessus. Exemple : codée <b class='y'>D</b> → vraie <b class='g'>A</b>.", "reveal": 0}, {"title": "Mot 1 sur 14", "wi": 0, "text": "<b class='y'>EUDYR</b> :<br><b class='y'>E</b> → recule de 3 → <b class='g'>B</b><br><b class='y'>U</b> → recule de 3 → <b class='g'>R</b><br><b class='y'>D</b> → recule de 3 → <b class='g'>A</b><br><b class='y'>Y</b> → recule de 3 → <b class='g'>V</b><br><b class='y'>R</b> → recule de 3 → <b class='g'>O</b><br>→ <b class='g'>BRAVO</b>.", "reveal": 0}, {"title": "Mot 2 sur 14", "wi": 1, "text": "<b class='y'>HASORUDWHXU</b> :<br><b class='y'>H</b> → recule de 3 → <b class='g'>E</b><br><b class='y'>A</b> → recule de 3 → <b class='g'>X</b><br><b class='y'>S</b> → recule de 3 → <b class='g'>P</b><br><b class='y'>O</b> → recule de 3 → <b class='g'>L</b><br><b class='y'>R</b> → recule de 3 → <b class='g'>O</b><br><b class='y'>U</b> → recule de 3 → <b class='g'>R</b><br><b class='y'>D</b> → recule de 3 → <b class='g'>A</b><br><b class='y'>W</b> → recule de 3 → <b class='g'>T</b><br><b class='y'>H</b> → recule de 3 → <b class='g'>E</b><br><b class='y'>X</b> → recule de 3 → <b class='g'>U</b><br><b class='y'>U</b> → recule de 3 → <b class='g'>R</b><br>→ <b class='g'>EXPLORATEUR</b>.", "reveal": 0}, {"title": "Mot 3 sur 14", "wi": 2, "text": "<b class='y'>KDOLIDA</b> :<br><b class='y'>K</b> → recule de 3 → <b class='g'>H</b><br><b class='y'>D</b> → recule de 3 → <b class='g'>A</b><br><b class='y'>O</b> → recule de 3 → <b class='g'>L</b><br><b class='y'>L</b> → recule de 3 → <b class='g'>I</b><br><b class='y'>I</b> → recule de 3 → <b class='g'>F</b><br><b class='y'>D</b> → recule de 3 → <b class='g'>A</b><br><b class='y'>A</b> → recule de 3 → <b class='g'>X</b><br>→ <b class='g'>HALIFAX</b>.", "reveal": 0}, {"title": "Mot 4 sur 14", "wi": 3, "text": "<b class='y'>HVW</b> :<br><b class='y'>H</b> → recule de 3 → <b class='g'>E</b><br><b class='y'>V</b> → recule de 3 → <b class='g'>S</b><br><b class='y'>W</b> → recule de 3 → <b class='g'>T</b><br>→ <b class='g'>EST</b>.", "reveal": 0}, {"title": "Mot 5 sur 14", "wi": 4, "text": "<b class='y'>HQ</b> :<br><b class='y'>H</b> → recule de 3 → <b class='g'>E</b><br><b class='y'>Q</b> → recule de 3 → <b class='g'>N</b><br>→ <b class='g'>EN</b>.", "reveal": 0}, {"title": "Mot 6 sur 14", "wi": 5, "text": "<b class='y'>YXH</b> :<br><b class='y'>Y</b> → recule de 3 → <b class='g'>V</b><br><b class='y'>X</b> → recule de 3 → <b class='g'>U</b><br><b class='y'>H</b> → recule de 3 → <b class='g'>E</b><br>→ <b class='g'>VUE</b>.", "reveal": 0}, {"title": "Mot 7 sur 14", "wi": 6, "text": "<b class='y'>OH</b> :<br><b class='y'>O</b> → recule de 3 → <b class='g'>L</b><br><b class='y'>H</b> → recule de 3 → <b class='g'>E</b><br>→ <b class='g'>LE</b>.", "reveal": 0}, {"title": "Mot 8 sur 14", "wi": 7, "text": "<b class='y'>FRGH</b> :<br><b class='y'>F</b> → recule de 3 → <b class='g'>C</b><br><b class='y'>R</b> → recule de 3 → <b class='g'>O</b><br><b class='y'>G</b> → recule de 3 → <b class='g'>D</b><br><b class='y'>H</b> → recule de 3 → <b class='g'>E</b><br>→ <b class='g'>CODE</b>.", "reveal": 0}, {"title": "Mot 9 sur 14", "wi": 8, "text": "<b class='y'>ILQDO</b> :<br><b class='y'>I</b> → recule de 3 → <b class='g'>F</b><br><b class='y'>L</b> → recule de 3 → <b class='g'>I</b><br><b class='y'>Q</b> → recule de 3 → <b class='g'>N</b><br><b class='y'>D</b> → recule de 3 → <b class='g'>A</b><br><b class='y'>O</b> → recule de 3 → <b class='g'>L</b><br>→ <b class='g'>FINAL</b>.", "reveal": 0}, {"title": "Mot 10 sur 14", "wi": 9, "text": "<b class='y'>HVW</b> :<br><b class='y'>H</b> → recule de 3 → <b class='g'>E</b><br><b class='y'>V</b> → recule de 3 → <b class='g'>S</b><br><b class='y'>W</b> → recule de 3 → <b class='g'>T</b><br>→ <b class='g'>EST</b>.", "reveal": 0}, {"title": "Mot 11 sur 14", "wi": 10, "text": "<b class='y'>WURLV</b> :<br><b class='y'>W</b> → recule de 3 → <b class='g'>T</b><br><b class='y'>U</b> → recule de 3 → <b class='g'>R</b><br><b class='y'>R</b> → recule de 3 → <b class='g'>O</b><br><b class='y'>L</b> → recule de 3 → <b class='g'>I</b><br><b class='y'>V</b> → recule de 3 → <b class='g'>S</b><br>→ <b class='g'>TROIS</b>.<br>Chiffre 1 : <b class='g'>TROIS</b> = <b class='g'>3</b>.", "reveal": 1}, {"title": "Mot 12 sur 14", "wi": 11, "text": "<b class='y'>KXLW</b> :<br><b class='y'>K</b> → recule de 3 → <b class='g'>H</b><br><b class='y'>X</b> → recule de 3 → <b class='g'>U</b><br><b class='y'>L</b> → recule de 3 → <b class='g'>I</b><br><b class='y'>W</b> → recule de 3 → <b class='g'>T</b><br>→ <b class='g'>HUIT</b>.<br>Chiffre 2 : <b class='g'>HUIT</b> = <b class='g'>8</b>.", "reveal": 2}, {"title": "Mot 13 sur 14", "wi": 12, "text": "<b class='y'>VLA</b> :<br><b class='y'>V</b> → recule de 3 → <b class='g'>S</b><br><b class='y'>L</b> → recule de 3 → <b class='g'>I</b><br><b class='y'>A</b> → recule de 3 → <b class='g'>X</b><br>→ <b class='g'>SIX</b>.<br>Chiffre 3 : <b class='g'>SIX</b> = <b class='g'>6</b>.", "reveal": 3}, {"title": "Mot 14 sur 14", "wi": 13, "text": "<b class='y'>VLA</b> :<br><b class='y'>V</b> → recule de 3 → <b class='g'>S</b><br><b class='y'>L</b> → recule de 3 → <b class='g'>I</b><br><b class='y'>A</b> → recule de 3 → <b class='g'>X</b><br>→ <b class='g'>SIX</b>.<br>Chiffre 4 : <b class='g'>SIX</b> = <b class='g'>6</b>.", "reveal": 4}, {"title": "Lecture finale", "wi": 14, "text": "« BRAVO EXPLORATEUR HALIFAX EST EN VUE LE CODE FINAL EST TROIS HUIT SIX SIX ». <b class='g'>TROIS HUIT SIX SIX</b> → code <b class='g'>3866</b>. C'est l'étiquette du cadeau !", "reveal": 4}], "coded": ["EUDYR", "HASORUDWHXU", "KDOLIDA", "HVW", "HQ", "YXH", "OH", "FRGH", "ILQDO", "HVW", "WURLV", "KXLW", "VLA", "VLA"], "plain": ["BRAVO", "EXPLORATEUR", "HALIFAX", "EST", "EN", "VUE", "LE", "CODE", "FINAL", "EST", "TROIS", "HUIT", "SIX", "SIX"]};const $=id=>document.getElementById(id);
+$('arow').innerHTML=[...D.CODE].map((_,i)=>`<div class="ab" id="d${i}"></div>`).join('');
+$('dots').innerHTML=D.steps.map((_,i)=>`<div class="dot" id="p${i}"></div>`).join('');
+let cur=0;
+const UI=D.ui||['← Précédent','Suivant →','Fin ⏭','étape','CODE :'];$('bp').textContent=UI[0];$('bn').textContent=UI[1];$('bs').textContent=UI[2];document.querySelector('.codeRow .lab').textContent=UI[4];if(!D.CODE)document.querySelector('.codeRow').style.display='none';
+
+const A='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+$('stage').innerHTML=`<div class="tb">${[...A].map(c=>`<div id="u${c}">${c}</div>`).join('')}${[...A].map((c,i)=>`<div class="g" id="l${A[(i+3)%26]}">${A[(i+3)%26]}</div>`).join('')}</div><div class="ms" id="ms"></div>`;
+$('ms').innerHTML=D.coded.map((w,i)=>`<div class="wd" id="w${i}">${[...w].map((c,j)=>`<div class="ch"><div class="t">${c}</div><div class="b" id="b${i}_${j}"></div></div>`).join('')}</div>`).join('');
+function render(s,cur){[...A].forEach(c=>{$('u'+c).className='';$('l'+c).className='g'});
+ D.coded.forEach((w,i)=>{const d=i<=s.wi;$('w'+i).className='wd'+(i===s.wi?' cur':'');[...w].forEach((c,j)=>{$('b'+i+'_'+j).textContent=d?D.plain[i][j]:''})});
+ if(s.wi>=0&&s.wi<D.coded.length)[...D.coded[s.wi]].forEach(c=>{$('l'+c).classList.add('h');$('u'+A[(A.indexOf(c)+23)%26]).classList.add('h')})}
+
+function go(n){
+  cur=Math.max(0,Math.min(D.steps.length-1,n));const s=D.steps[cur];
+  let rev=0;for(let i=0;i<=cur;i++)rev=Math.max(rev,D.steps[i].reveal||0);
+  [...D.CODE].forEach((d,i)=>{const a=$('d'+i);const on=i<rev;if(on&&!a.classList.contains('on')){a.textContent=d;a.className='ab on'}else if(!on){a.textContent='';a.className='ab'}});
+  render(s,cur);
+  $('st').textContent=s.title;$('sx').innerHTML=s.text;
+  D.steps.forEach((_,i)=>$('p'+i).className='dot'+(i<cur?' on':i===cur?' cur':''));
+  $('cnt').textContent=`${UI[3]} ${cur+1}/${D.steps.length}`;
+  $('bp').disabled=cur===0;$('bn').disabled=$('bs').disabled=cur===D.steps.length-1;
+}
+$('bn').onclick=()=>go(cur+1);$('bp').onclick=()=>go(cur-1);$('bs').onclick=()=>go(D.steps.length-1);
+document.onkeydown=e=>{if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();go(cur+1)}if(e.key==='ArrowLeft')go(cur-1)};
+go(0);
+</script></body></html>

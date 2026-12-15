@@ -1,0 +1,67 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solution animée - Maman, puzzle 2</title>
+<style>
+:root{--bg:#f6eee0;--panel:#fffaf0;--ink:#3a2414;--acc:#c4561a;--acc2:#e8a317;--line:#e2cfae;--cm:#8c6b45;--good:#4f7a2a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,serif;min-height:100vh}
+.wrap{max-width:960px;margin:0 auto;padding:12px}
+.bar{background:var(--acc);color:#fff;padding:8px 14px;border-radius:10px 10px 0 0;display:flex;justify-content:space-between;font-size:14px;font-family:Arial,sans-serif}
+.win{border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;padding:14px;background:var(--panel)}
+h1{font-size:21px;margin:0 0 4px;color:var(--acc)} .cm{color:var(--cm);font-size:13px;margin:0 0 10px;font-family:Arial,sans-serif}
+.stage{margin:6px 0}
+.story{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--bg);min-height:104px;font-size:16px;line-height:1.55}
+.story .st{color:var(--cm);font-size:12px;margin-bottom:3px;font-family:Arial,sans-serif}
+.story b.g,b.g{color:var(--good)} .story b.y,b.y{color:var(--acc)} .story b.r,b.r{color:#d33}
+.ctrl{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center;font-family:Arial,sans-serif}
+button{font:inherit;font-size:14px;padding:9px 14px;border-radius:8px;border:1px solid var(--acc);background:transparent;color:var(--acc);cursor:pointer}
+button.main{background:var(--acc);color:#fff;font-weight:bold}
+button:disabled{opacity:.3;cursor:default}
+.dots{display:flex;gap:4px;flex:1;justify-content:center;flex-wrap:wrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--line)} .dot.on{background:var(--acc)} .dot.cur{background:var(--ink);transform:scale(1.4)}
+.codeRow{display:flex;gap:10px;justify-content:center;margin-top:12px;align-items:center}
+.codeRow .lab{color:var(--cm);font-size:13px;font-family:Arial,sans-serif}
+.ab{width:46px;height:56px;border:2px solid var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:bold;color:var(--acc);background:var(--bg)}
+.ab.on{border-color:var(--acc);animation:pop .6s}
+@keyframes pop{0%{transform:scale(.3)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+.pop{animation:pop .5s}
+.gr{position:relative;margin:auto}.gc{position:absolute;box-sizing:border-box;border:1.5px solid #5a3a1c;background:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold;color:var(--acc);transition:.25s}.gc.p{color:#3a2414}.gc.n{background:var(--acc2);animation:pop .5s}.gc.k{background:var(--acc);color:#fff}.gc small{position:absolute;left:2px;top:0;font-size:10px;color:#fff}
+</style></head><body><div class="wrap">
+<div class="bar"><span>Chalet d'automne · solution 2</span><span id="cnt"></span></div>
+<div class="win">
+<h1>Puzzle 2 : les mots du chalet</h1>
+<p class="cm">// Jaune = mot en cours. Orange = cases du code.</p>
+<div class="stage" id="stage"></div>
+<div class="story"><div class="st" id="st"></div><div id="sx"></div></div>
+<div class="codeRow"><span class="lab">CODE :</span><span id="arow" style="display:flex;gap:10px"></span></div>
+<div class="ctrl"><button id="bp">← Précédent</button><div class="dots" id="dots"></div><button id="bs">Fin ⏭</button><button class="main" id="bn">Suivant →</button></div>
+</div></div>
+<script>
+const D={"CODE": "1225", "steps": [{"title": "Le principe", "cur": [], "text": "Une grille vide avec <b>quelques lettres déjà écrites</b>, une image, et une banque de lettres. On repère dans l'image des objets dont le nom s'écrit dans la grille ; les lettres déjà écrites montrent <b>où</b> chaque mot va.", "reveal": 0}, {"title": "Mot 1 sur 11", "cur": ["3,6", "4,6", "5,6", "6,6", "7,6", "8,6", "9,6", "10,6"], "text": "Dans l'image : <b class='y'>la glacière rouge</b> → <b class='g'>GLACIERE</b> (8 lettres).<br>Lettres déjà écrites : <b>I</b>, <b>R</b> → le mot ne peut aller qu'ici.", "reveal": 0}, {"title": "Mot 2 sur 11", "cur": ["2,0", "2,1", "2,2", "2,3", "2,4", "2,5"], "text": "Dans l'image : <b class='y'>le chalet</b> → <b class='g'>CHALET</b> (6 lettres).<br>Lettres déjà écrites : <b>L</b>, <b>T</b> → le mot ne peut aller qu'ici.", "reveal": 0}, {"title": "Mot 3 sur 11", "cur": ["0,8", "1,8", "2,8", "3,8", "4,8"], "text": "Dans l'image : <b class='y'>la carte sur la table</b> → <b class='g'>CARTE</b> (5 lettres).<br>Lettres déjà écrites : <b>C</b>, <b>T</b> → le mot ne peut aller qu'ici.", "reveal": 0}, {"title": "Mot 4 sur 11", "cur": ["4,2", "4,3", "4,4", "4,5", "4,6", "4,7", "4,8", "4,9"], "text": "Dans l'image : <b class='y'>les jumelles sur la table</b> → <b class='g'>JUMELLES</b> (8 lettres).<br>Lettres déjà écrites : <b>U</b> → le mot ne peut aller qu'ici.<br>Croise un mot déjà posé : <b>L</b>, <b>E</b>.", "reveal": 0}, {"title": "Mot 5 sur 11", "cur": ["0,4", "1,4", "2,4", "3,4", "4,4", "5,4", "6,4"], "text": "Dans l'image : <b class='y'>le thermos vert</b> → <b class='g'>THERMOS</b> (7 lettres).<br>Lettres déjà écrites : <b>S</b> → le mot ne peut aller qu'ici.<br>Croise un mot déjà posé : <b>E</b>, <b>M</b>.", "reveal": 0}, {"title": "Mot 6 sur 11", "cur": ["10,2", "10,3", "10,4", "10,5", "10,6", "10,7", "10,8"], "text": "Dans l'image : <b class='y'>le drapeau du Canada sur le chalet</b> → <b class='g'>DRAPEAU</b> (7 lettres).<br>Lettres déjà écrites : <b>A</b> → le mot ne peut aller qu'ici.<br>Croise un mot déjà posé : <b>E</b>.", "reveal": 0}, {"title": "Mot 7 sur 11", "cur": ["6,2", "7,2", "8,2", "9,2", "10,2"], "text": "Dans l'image : <b class='y'>le plaid à carreaux</b> → <b class='g'>PLAID</b> (5 lettres).<br>Lettres déjà écrites : <b>P</b> → le mot ne peut aller qu'ici.<br>Croise un mot déjà posé : <b>D</b>.", "reveal": 0}, {"title": "Mot 8 sur 11", "cur": ["8,8", "9,8", "10,8"], "text": "Dans l'image : <b class='y'>le feu de camp</b> → <b class='g'>FEU</b> (3 lettres).<br>Lettres déjà écrites : <b>F</b> → le mot ne peut aller qu'ici.<br>Croise un mot déjà posé : <b>U</b>.", "reveal": 0}, {"title": "Mot 9 sur 11", "cur": ["0,0", "1,0", "2,0"], "text": "Dans l'image : <b class='y'>le lac</b> → <b class='g'>LAC</b> (3 lettres).<br>Lettres déjà écrites : <b>L</b> → le mot ne peut aller qu'ici.<br>Croise un mot déjà posé : <b>C</b>.", "reveal": 0}, {"title": "Mot 10 sur 11", "cur": ["6,6", "6,7", "6,8", "6,9", "6,10"], "text": "Dans l'image : <b class='y'>les canots rouges</b> → <b class='g'>CANOE</b> (5 lettres).<br>Croise un mot déjà posé : <b>C</b>.", "reveal": 0}, {"title": "Mot 11 sur 11", "cur": ["1,6", "1,7", "1,8", "1,9"], "text": "Dans l'image : <b class='y'>le quai</b> → <b class='g'>QUAI</b> (4 lettres).<br>Croise un mot déjà posé : <b>A</b>.", "reveal": 0}, {"title": "Les cases orange", "cur": [], "keys": true, "text": "Les 4 cases orange numérotées donnent, dans l'ordre : <b class='g'>Q · J · N · G</b>.", "reveal": 0}, {"title": "Lettre → chiffre", "cur": [], "keys": true, "text": "Avec la table : <b>Q</b> = <b class='g'>1</b> · <b>J</b> = <b class='g'>2</b> · <b>N</b> = <b class='g'>2</b> · <b>G</b> = <b class='g'>5</b>.<br>Code <b class='g'>1225</b>.", "reveal": 4}], "cells": {"3,6": "G", "4,6": "L", "5,6": "A", "6,6": "C", "7,6": "I", "8,6": "E", "9,6": "R", "10,6": "E", "4,2": "J", "4,3": "U", "4,4": "M", "4,5": "E", "4,7": "L", "4,8": "E", "4,9": "S", "0,4": "T", "1,4": "H", "2,4": "E", "3,4": "R", "5,4": "O", "6,4": "S", "10,2": "D", "10,3": "R", "10,4": "A", "10,5": "P", "10,7": "A", "10,8": "U", "2,0": "C", "2,1": "H", "2,2": "A", "2,3": "L", "2,5": "T", "6,7": "A", "6,8": "N", "6,9": "O", "6,10": "E", "6,2": "P", "7,2": "L", "8,2": "A", "9,2": "I", "0,8": "C", "1,8": "A", "2,8": "R", "3,8": "T", "1,6": "Q", "1,7": "U", "1,9": "I", "8,8": "F", "9,8": "E", "0,0": "L", "1,0": "A"}, "pre": ["8,8", "6,2", "3,8", "4,3", "0,0", "9,6", "6,4", "10,7", "2,3", "7,6", "0,8", "2,5"], "hl": [["1,6", 1], ["4,2", 2], ["6,8", 3], ["3,6", 4]], "w": 11, "h": 11};const $=id=>document.getElementById(id);
+$('arow').innerHTML=[...D.CODE].map((_,i)=>`<div class="ab" id="d${i}"></div>`).join('');
+$('dots').innerHTML=D.steps.map((_,i)=>`<div class="dot" id="p${i}"></div>`).join('');
+let cur=0;
+const UI=D.ui||['← Précédent','Suivant →','Fin ⏭','étape','CODE :'];$('bp').textContent=UI[0];$('bn').textContent=UI[1];$('bs').textContent=UI[2];document.querySelector('.codeRow .lab').textContent=UI[4];if(!D.CODE)document.querySelector('.codeRow').style.display='none';
+
+const W=D.w,H=D.h,S=Math.min(44,Math.floor((innerWidth-60)/W));$('stage').innerHTML=`<div class="gr" id="gr" style="width:${W*S}px;height:${H*S}px"></div>`;
+let h='';for(const k in D.cells){const [x,y]=k.split(',').map(Number);const pre=D.pre.includes(k);const hl=D.hl.find(a=>a[0]===k);
+ h+=`<div class="gc ${pre?'p':''}" id="g${k.replace(',','_')}" style="left:${x*S}px;top:${y*S}px;width:${S}px;height:${S}px;font-size:${S*.55}px">${hl?`<small>${hl[1]}</small>`:''}<span>${pre?D.cells[k]:''}</span></div>`}
+$('gr').innerHTML=h;
+function render(s,cur){const on=new Set(D.pre);for(let i=0;i<cur;i++)(D.steps[i].cur||[]).forEach(x=>on.add(x));const nw=new Set(s.cur||[]);
+ for(const k in D.cells){const e=$('g'+k.replace(',','_'));const sp=e.querySelector('span');const show=on.has(k)||nw.has(k)||s.keys;sp.textContent=show?D.cells[k]:'';
+  e.className='gc'+(D.pre.includes(k)?' p':'')+(nw.has(k)?' n':'')+(s.keys&&D.hl.some(a=>a[0]===k)?' k':'')}}
+
+function go(n){
+  cur=Math.max(0,Math.min(D.steps.length-1,n));const s=D.steps[cur];
+  let rev=0;for(let i=0;i<=cur;i++)rev=Math.max(rev,D.steps[i].reveal||0);
+  [...D.CODE].forEach((d,i)=>{const a=$('d'+i);const on=i<rev;if(on&&!a.classList.contains('on')){a.textContent=d;a.className='ab on'}else if(!on){a.textContent='';a.className='ab'}});
+  render(s,cur);
+  $('st').textContent=s.title;$('sx').innerHTML=s.text;
+  D.steps.forEach((_,i)=>$('p'+i).className='dot'+(i<cur?' on':i===cur?' cur':''));
+  $('cnt').textContent=`${UI[3]} ${cur+1}/${D.steps.length}`;
+  $('bp').disabled=cur===0;$('bn').disabled=$('bs').disabled=cur===D.steps.length-1;
+}
+$('bn').onclick=()=>go(cur+1);$('bp').onclick=()=>go(cur-1);$('bs').onclick=()=>go(D.steps.length-1);
+document.onkeydown=e=>{if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();go(cur+1)}if(e.key==='ArrowLeft')go(cur-1)};
+go(0);
+</script></body></html>
