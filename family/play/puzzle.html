@@ -10,7 +10,7 @@ if(!p){document.body.innerHTML='<p>Énigme introuvable. <a href="./">Retour</a><
 $('t').textContent=p.title;if(p.game){$('ims').insertAdjacentHTML('beforebegin','<p><a class="btn" style="background:#8b1e3f" href="'+p.game+'">▶ Jouer en ligne</a> <span class="sub">ou résous la feuille ci-dessous</span></p>')}$('w').textContent=p.who+' · '+p.intro;document.title=p.title;
 $('ims').innerHTML=p.imgs.map(f=>`<a href="img/${f}" target="_blank"><img class="im" src="img/${f}" alt=""></a>`).join('');
 const i=ORDER.indexOf(id);if(i>0)$('pv').href='puzzle.html?id='+ORDER[i-1],$('pv').textContent='← '+PUZ[ORDER[i-1]].title;if(i<ORDER.length-1)$('nx').href='puzzle.html?id='+ORDER[i+1],$('nx').textContent=PUZ[ORDER[i+1]].title+' →';
-if(!p.h)$('cb').style.display='none';
+if(!p.h)$('cb').style.display='none';if(!p.sol)$('sb').style.display='none';
 async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 $('c').maxLength=p.n;
 async function chk(){const v=$('c').value.trim();const m=$('msg');if(v.length!==p.n){m.className='no';m.textContent='Le code a '+p.n+' chiffres.';return}
